@@ -1,0 +1,103 @@
+use block EPSSystem
+use block Motor_PMSM
+use block Motor_PowerStage
+use interfaceset EPSSystemInterfaces
+use interfaceset SteeringMotorInterfaces
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use featureset EPSFeatures
+
+hdef block SteeringMotor
+  name """Steering Motor Subsystem (PMSM + Power Stage)"""
+  description """
+    The steering motor subsystem: the brushless permanent-magnet synchronous
+    assist motor (PMSM) and the three-phase MOSFET inverter bridge that drives
+    it. Receives PWM gate commands from the Motor Control Unit, converts
+    electrical energy to rotary assist torque at the steering column/rack, and
+    returns the actual assist torque estimate to the independent monitor.
+    Incorporates hardware-level over-current protection and an active
+    short-circuit safe-state path. Hardware only — no embedded software.
+  """
+  designrationale """
+    Separating the PMSM and its power stage as a dedicated subsystem from the
+    control ECU gives clear hardware/software ASIL-D decomposition, allows
+    motor thermal and electromagnetic characterisation independently of the
+    control software, and localises power-electronics safety mechanisms
+    (active short-circuit, desaturation detection) within a single subsystem
+    boundary. The 10-pole / 5-pole-pair topology is a proven EPS sweet-spot
+    balancing torque ripple, commutation frequency, and winding inductance.
+  """
+  owner """Power Electronics Team"""
+  level subsystem
+  safetylevel ASIL-D
+  blocktype component
+  tags "motor", "PMSM", "power-stage", "inverter", "ASIL-D", "hardware"
+  needs ref signal PWMOutputs
+  provides ref signal AssistTorqueActual
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block Motor_PMSM
+  decomposesto ref block Motor_PowerStage
+  implements ref function OverCurrentProtection
+  enables ref feature OverCurrentProtection
+  derivedfrom ref requirement SYS_REQ_011
+  derivedfrom ref requirement SYS_REQ_001
+
+  def characteristic RatedPhaseCurrent
+    name """Rated Phase Current (RMS)"""
+    description """Continuous RMS phase current for rated assist torque"""
+    chartype critical
+    unit """A"""
+    nominalvalue """42.0"""
+    upperlimit """45.0"""
+    lowerlimit """38.0"""
+    tolerance """2.0"""
+    controlmethod """Calibrated clamp-meter during sustained-torque bench test"""
+    measuringequipment """Calibrated RMS clamp-meter + data logger"""
+    samplingplan """Type test + sample EOL"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """EPS-MOT-001"""
+
+  def characteristic PeakPhaseCurrent
+    name """Peak Phase Current"""
+    description """Maximum instantaneous phase current permitted; inverter MOSFET and shunt sizing basis"""
+    chartype critical
+    unit """A"""
+    nominalvalue """80.0"""
+    upperlimit """85.0"""
+    lowerlimit """75.0"""
+    tolerance """2.5"""
+    controlmethod """Fault injection of step demand; oscilloscope capture of shunt voltage"""
+    measuringequipment """Oscilloscope + calibrated shunt"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-002"""
+
+  def characteristic OverCurrentTripTime
+    name """Over-Current Protection Trip Time"""
+    description """Time from phase over-current threshold crossing to all gate signals disabled"""
+    chartype critical
+    unit """us"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """10.0"""
+    tolerance """5.0"""
+    controlmethod """Current injection into shunt sense path; oscilloscope capture of gate-disable signal"""
+    measuringequipment """Fault injection rig + oscilloscope"""
+    samplingplan """100% functional test"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MOT-003"""
+
+  def characteristic MotorEfficiency
+    name """Peak Motor Efficiency"""
+    description """Electromechanical efficiency at rated speed and torque"""
+    chartype significant
+    unit """percent"""
+    nominalvalue """92.0"""
+    upperlimit """100.0"""
+    lowerlimit """88.0"""
+    tolerance """1.0"""
+    controlmethod """Locked-rotor and back-EMF efficiency measurement on motor test rig"""
+    measuringequipment """Precision power analyser + torque transducer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-004"""

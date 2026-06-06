@@ -1,0 +1,132 @@
+use featureset EPSFeatures
+use block TorqueAngleSensor
+use block Sensors
+use block MotorControlUnit
+use block SteeringMotor
+use block PowerSupply
+use block Communication
+use block MechanicalAssist
+use interfaceset EPSSystemInterfaces
+use functionset EPSSystemFunctions
+
+hdef block EPSSystem
+  name """Electric Power Steering System Block"""
+  description """
+    Top-level system block for the Electric Power Steering. Senses driver torque and
+    steering angle, computes speed-adaptive assist, drives a PMSM assist motor via
+    field-oriented control through a column- or rack-assist mechanism, and guarantees
+    a deterministic safe state (manual steering) on any fault. ASIL-D per ISO 26262.
+    Decomposes into seven subsystems.
+  """
+  designrationale """
+    A monitored single-channel control architecture (E-Gas 3-level concept) provides
+    ASIL-D integrity: level-1 assist control, level-2 independent torque monitor, and
+    level-3 hardware watchdog/safe-path. Assist removal — not assist continuation — is
+    the safe state because the steering column remains mechanically connected.
+  """
+  owner """System Architecture Team"""
+  level system
+  safetylevel ASIL-D
+  blocktype buildingblock
+  tags "EPS", "steering", "ASIL-D", "FOC", "assist"
+  needs ref signal SteeringAngle
+  needs ref signal VehicleSpeed
+  needs ref signal ADASRequest
+  needs ref signal SupplyVoltage
+  provides ref operation AssistControlOp
+  provides ref operation SafetyShutdown
+  provides ref operation DiagnosticReport
+  provides ref signal AssistTorqueCommand
+  provides ref signal PWMOutputs
+  provides ref signal EPSStatus
+  decomposesto ref block TorqueAngleSensor
+  decomposesto ref block Sensors
+  decomposesto ref block MotorControlUnit
+  decomposesto ref block SteeringMotor
+  decomposesto ref block PowerSupply
+  decomposesto ref block Communication
+  decomposesto ref block MechanicalAssist
+  implements ref function AssistTorqueControl
+  implements ref function FieldOrientedControl
+  implements ref function SpeedAdaptiveAssist
+  implements ref function AssistTorqueMonitor
+  implements ref function FaultManagement
+  implements ref function SafeStateTransition
+  enables ref feature AssistMotorControl
+  enables ref feature SafetySystem
+  enables ref feature MechanicalAssist
+
+  def characteristic RatedAssistTorque
+    name """Rated Column Assist Torque"""
+    description """Maximum continuous assist torque at the steering column"""
+    chartype critical
+    unit """Nm"""
+    nominalvalue """12.0"""
+    upperlimit """13.0"""
+    lowerlimit """8.0"""
+    tolerance """0.5"""
+    controlmethod """Steering test rig torque measurement"""
+    measuringequipment """Calibrated rotary torque transducer"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-SPEC-001"""
+
+  def characteristic AssistResponseBandwidth
+    name """Assist Control Bandwidth"""
+    description """Closed-loop assist torque control bandwidth"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """12.0"""
+    upperlimit """20.0"""
+    lowerlimit """8.0"""
+    tolerance """1.0"""
+    controlmethod """Frequency-response test on steering rig"""
+    measuringequipment """Dynamic signal analyzer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-SPEC-002"""
+
+  def characteristic SafeStateTime
+    name """Safe State Transition Time"""
+    description """Time from safety-fault detection to assist removed (FTTI compliance)"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """20.0"""
+    upperlimit """50.0"""
+    lowerlimit """5.0"""
+    tolerance """2.0"""
+    controlmethod """Fault injection with oscilloscope capture of motor de-energization"""
+    measuringequipment """Fault injection rig + oscilloscope"""
+    samplingplan """100% functional test"""
+    inspectionfrequency """Every unit + type test"""
+    documentreference """EPS-SPEC-003"""
+
+  def characteristic TorqueAccuracy
+    name """Assist Torque Accuracy"""
+    description """Steady-state accuracy of delivered assist vs commanded torque"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """3.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """1.0"""
+    controlmethod """Steering rig comparison of commanded vs measured torque"""
+    measuringequipment """Calibrated torque transducer"""
+    samplingplan """Type test + sample EOL"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """EPS-SPEC-004"""
+
+  def characteristic IngressProtection
+    name """Ingress Protection Rating"""
+    description """Environmental sealing per IEC 60529"""
+    chartype special
+    unit """IP"""
+    nominalvalue """69.0"""
+    upperlimit """69.0"""
+    lowerlimit """67.0"""
+    tolerance """0.0"""
+    controlmethod """IP6K9K dust and high-pressure water test per IEC 60529"""
+    measuringequipment """IP test chamber"""
+    samplingplan """Type approval"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-SPEC-005"""

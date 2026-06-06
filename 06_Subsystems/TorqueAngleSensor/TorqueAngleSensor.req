@@ -1,0 +1,68 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block TorqueAngleSensor
+
+hdef requirementset TorqueAngleSensorRequirements
+  name "Torque/Angle Sensor Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the dual-redundant torque and angle sensor,
+    refining the EPS system requirements and allocated to the TorqueAngleSensor block.
+    These requirements are further refined by the SWE.1 software and HWE.1 hardware
+    requirements within this subsystem.
+    """
+  owner "Sensing Team"
+  safetylevel ASIL-D
+  level subsystem
+  tags "TAS", "subsystem-requirements", "sensor", "dual-channel"
+
+  def requirement TAS_REQ_001
+    name "Dual-Channel Torque Measurement"
+    description "The TorqueAngleSensor SHALL measure driver-applied steering column torque on two fully independent channels (Channel A and Channel B), each covering the full +/-10 Nm measurement range."
+    rationale "Dual-channel independence is required to achieve ASIL-D single-point fault coverage for the torque input to the assist law."
+    verificationcriteria "Apply static torque at 0%, 25%, 50%, 75%, and 100% of full scale; both channels shall read within +/-1% FSR."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function TorqueSensorProcessing
+    allocatedto ref block TorqueAngleSensor
+
+  def requirement TAS_REQ_002
+    name "Steering Column Angle Measurement"
+    description "The TorqueAngleSensor SHALL measure absolute steering-column angle over at least +/-780 degrees (2.17 turns lock-to-lock) with a resolution of at least 0.1 degree on each channel."
+    rationale "Accurate multi-turn absolute angle is required for the speed-adaptive assist law, active return-to-center, and ADAS angle overlay."
+    verificationcriteria "Rotate column to mechanical end-stops; verify angle output on both channels within +/-0.5 degree."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function TorqueSensorProcessing
+    allocatedto ref block TorqueAngleSensor
+
+  def requirement TAS_REQ_003
+    name "Cross-Channel Plausibility Checking"
+    description "The TorqueAngleSensor SHALL continuously compare Channel A and Channel B torque outputs and SHALL declare a plausibility fault when the absolute channel delta exceeds 0.5 Nm for more than 5 ms."
+    rationale "Refines the system cross-channel plausibility requirement; the 5 ms debounce avoids false trips while meeting the FTTI budget."
+    verificationcriteria "Inject a calibrated 0.6 Nm offset on Channel A; fault flag shall be raised within 10 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function TorqueSensorProcessing
+    allocatedto ref block TorqueAngleSensor
+
+  def requirement TAS_REQ_004
+    name "Sensor Output Latency"
+    description "The TorqueAngleSensor SHALL deliver a fresh validated DriverTorque and SteeringAngleValidated sample to the MCU within 1 ms of the physical torsion event, end-to-end including digital filtering."
+    rationale "The 1 ms sensor latency is a budget allocation from the assist-control cycle time and the FTTI chain."
+    verificationcriteria "Apply a step torque input; measure time to valid output appearing on the subsystem interface with an oscilloscope."
+    reqtype nonfunctional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function TorqueSensorProcessing
+    allocatedto ref block TorqueAngleSensor

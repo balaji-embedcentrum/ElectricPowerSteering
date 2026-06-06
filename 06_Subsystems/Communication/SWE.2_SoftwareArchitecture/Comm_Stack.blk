@@ -1,0 +1,65 @@
+use block Communication
+use interfaceset CommunicationInterfaces
+use interfaceset EPSSystemInterfaces
+use functionset EPSSystemFunctions
+use configset EPSFeatures_Config
+
+hdef block Comm_Stack
+  name """Communication Software Stack"""
+  description """
+    The software component of the EPS Communication subsystem. Implements the full
+    CAN-FD protocol stack (AUTOSAR ComStack: CANIF / PDUR / COM / CANNM layers),
+    the CAN interface manager with bus-off recovery automaton, UDS ISO 14229-1 service
+    dispatcher (DCM + DEM modules), non-volatile DTC storage with freeze frames, and
+    the optional SecOC authentication layer for safety-relevant incoming frames.
+    Runs as a dedicated AUTOSAR BSW task (5 ms schedule slot) on the ASIL-B partition
+    of the steering ECU microcontroller, with freedom-from-interference from the
+    ASIL-D assist-control partition enforced by the MPU.
+  """
+  owner """Communication Software Team"""
+  level module
+  safetylevel ASIL-B
+  blocktype component
+  tags "software", "CAN-FD", "AUTOSAR", "ComStack", "UDS", "DCM", "DEM", "ASIL-B"
+  needs ref signal CANRxBuffer
+  needs ref signal TransceiverStatusSignal
+  provides ref signal CANTxBuffer
+  provides ref signal VehicleSpeed
+  provides ref signal ADASRequest
+  provides ref operation CommunicationMgmtOp
+  provides ref operation DiagnosticReport
+  provides ref operation UDSSessionControl
+  provides ref operation DTCFreezeFrameWrite
+  decomposedfrom ref block Communication
+  implements ref function CommunicationManagement
+  implements ref function DiagnosticManagement
+
+  def characteristic StackCycleTime
+    name """Communication Stack Schedule Period"""
+    description """AUTOSAR BSW task cycle time for the ComStack (CANIF/PDUR/COM processing)"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """5.0"""
+    upperlimit """5.0"""
+    lowerlimit """5.0"""
+    tolerance """0.0"""
+    controlmethod """AUTOSAR task profiler trace"""
+    measuringequipment """ETAS INCA / Lauterbach trace"""
+    samplingplan """Integration test"""
+    inspectionfrequency """Per software build"""
+    documentreference """EPS-COM-SW-001"""
+
+  def characteristic MaxDTCRecords
+    name """Maximum NV DTC Records"""
+    description """Maximum number of DTC entries (each with freeze frame) in non-volatile memory"""
+    chartype significant
+    unit """records"""
+    nominalvalue """40"""
+    upperlimit """40"""
+    lowerlimit """20"""
+    tolerance """0"""
+    controlmethod """NV memory layout review and DTC overflow test"""
+    measuringequipment """UDS tester + NV readout"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-COM-SW-002"""

@@ -1,0 +1,54 @@
+use requirementset SensorsRequirements
+use functionset EPSSystemFunctions
+use block Sensors_SignalConditioning
+
+hdef requirementset Sensors_SoftwareReqs
+  name "Sensors Signal Conditioning Software Requirements (SWE.1)"
+  description """
+    Software requirements for the Sensors signal-conditioning component, refining
+    the Sensors subsystem requirements per ASPICE SWE.1. Allocated to the
+    Sensors_SignalConditioning block.
+    """
+  owner "Sensing Team"
+  safetylevel ASIL-D
+  level module
+  tags "sensors", "software-requirements", "SWE.1", "RDC", "current", "NTC"
+
+  def requirement SENS_SWREQ_001
+    name "RDC Angle Processing and Tracking Diagnostics"
+    description "The software SHALL read the 10-bit RDC angle word each PWM period, convert it to a floating-point electrical angle in radians, differentiate to derive motor speed, and validate the RDC fault flag and angle-rate plausibility; if any check fails, the software SHALL assert a resolver fault within 5 ms."
+    rationale "Realizes MotorPositionSensing in software; ensures SENS_REQ_003 detection latency."
+    verificationcriteria "Unit test: inject RDC fault flag and out-of-range angle-rate; verify FaultStatus assertion within 5 ms. Functional test: compare derived speed against encoder reference at 0/1000/5000 RPM."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement SENS_REQ_001
+    implements ref function MotorPositionSensing
+    allocatedto ref block Sensors_SignalConditioning
+
+  def requirement SENS_SWREQ_002
+    name "Current Sample Conditioning and KCL Plausibility Check"
+    description "The software SHALL apply per-channel gain and offset calibration to the raw ADC current samples each PWM period, verify Kirchhoff's Current Law (|IA + IB + IC| < 2 A threshold), and flag a current-sensor offset fault if the KCL residual persists for more than 3 consecutive samples."
+    rationale "Realizes PhaseCurrentSensing; KCL check is the primary ASIL-D diagnostic for FM_SENS_CurrentSensorOffset without redundant hardware."
+    verificationcriteria "Unit test: inject static ADC offset on channel A; verify KCL residual exceeds threshold and fault asserted after 3 samples. Bench test: verify calibrated accuracy meets SENS_REQ_002 across temperature."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement SENS_REQ_002
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors_SignalConditioning
+
+  def requirement SENS_SWREQ_003
+    name "NTC Temperature Conversion and Open/Short Diagnostics"
+    description "The software SHALL convert the raw NTC ADC count to temperature (degC) using the Steinhart-Hart equation with device-specific coefficients, detect NTC open-circuit (ADC count > 4080) and short-circuit (ADC count < 16) conditions, and publish the MotorTemperature signal; an open or short fault SHALL be asserted within 50 ms."
+    rationale "Realizes the temperature-monitoring part of PhaseCurrentSensing; supports SENS_REQ_004 and OverTemperatureProtection derating input."
+    verificationcriteria "Unit test: inject out-of-range ADC counts; verify fault assertion within 50 ms. Thermal chamber test: verify temperature output matches reference thermometer within +/-2 degC."
+    reqtype software
+    status approved
+    safetylevel ASIL-B
+    level module
+    refinedfrom ref requirement SENS_REQ_004
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors_SignalConditioning

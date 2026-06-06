@@ -1,0 +1,63 @@
+use requirementset SteeringMotorRequirements
+use block Motor_PMSM
+use block Motor_PowerStage
+
+hdef requirementset Motor_HardwareReqs
+  name "Steering Motor Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the PMSM assist motor and three-phase power
+    stage, refining the SteeringMotor subsystem requirements per ASPICE HWE.1.
+    Separately allocated to Motor_PMSM and Motor_PowerStage sub-blocks.
+    """
+  owner "Power Electronics Team"
+  safetylevel ASIL-D
+  level component
+  tags "motor", "hardware-requirements", "HWE.1", "PMSM", "inverter"
+
+  def requirement MOT_HWREQ_001
+    name "PMSM Rated and Peak Torque"
+    description "The Motor_PMSM SHALL produce a continuous rated torque of >= 8 Nm and a peak torque of >= 15 Nm (for <= 5 s) at the motor shaft over the full supply voltage range (9 V to 16 V for 12 V variant) and temperature range (-40 degC to +105 degC ambient)."
+    rationale "Hardware basis for the subsystem rated-torque requirement; bounds motor sizing."
+    verificationcriteria "Motor test-rig measurement of continuous and peak torque at voltage and temperature corners."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MOT_REQ_001
+    allocatedto ref block Motor_PMSM
+
+  def requirement MOT_HWREQ_002
+    name "PMSM Winding Thermal Class"
+    description "The Motor_PMSM stator winding SHALL use insulation rated to thermal class H (180 degC) minimum, with maximum winding temperature not to exceed 160 degC under continuous rated load."
+    rationale "Prevents insulation breakdown that could lead to winding short-circuit failure modes."
+    verificationcriteria "Thermal imaging and thermocouple measurement at rated continuous load confirm winding temperature <= 160 degC."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement MOT_REQ_001
+    allocatedto ref block Motor_PMSM
+
+  def requirement MOT_HWREQ_003
+    name "Power Stage Hardware Over-Current Comparator"
+    description "The Motor_PowerStage SHALL include a hardware current comparator on each phase shunt that disables all six gate-drive channels within 100 us of any phase current exceeding 85 A (peak), independent of microcontroller software."
+    rationale "Hardware basis for MOT_REQ_002; provides the ASIL-D over-current protection path that does not rely on software for detection or gate-disable."
+    verificationcriteria "Bench injection of 85 A ramp into shunt sense path; oscilloscope confirms all gate outputs low within 100 us."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MOT_REQ_002
+    allocatedto ref block Motor_PowerStage
+
+  def requirement MOT_HWREQ_004
+    name "Power Stage Active Short-Circuit Capability"
+    description "The Motor_PowerStage SHALL implement an active short-circuit (ASC) safe state, controllable by a dedicated ASC command input independent of the PWM bus, that simultaneously closes all three low-side MOSFETs within 500 us and limits the resulting braking torque to < 1 Nm at rated motor speed."
+    rationale "Hardware basis for MOT_REQ_003; the ASC safe state is the preferred hardware safe state for a PMSM because it avoids an uncontrolled free-wheel high-impedance state at elevated speeds."
+    verificationcriteria "Fault injection test: assert ASC command at rated speed; oscilloscope confirms all low-side gates active within 500 us; torque transducer confirms braking torque < 1 Nm."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MOT_REQ_003
+    allocatedto ref block Motor_PowerStage

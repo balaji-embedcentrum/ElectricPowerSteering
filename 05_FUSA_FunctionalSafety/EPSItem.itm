@@ -1,0 +1,90 @@
+use featureset EPSFeatures
+use functionset EPSSystemFunctions
+use block EPSSystem
+use block TorqueAngleSensor
+use block Sensors
+use block MotorControlUnit
+use block SteeringMotor
+use block PowerSupply
+use block Communication
+use block MechanicalAssist
+
+hdef itemdefinition EPSItem
+  name "Electric Power Steering Item Definition"
+  description """
+    ISO 26262 Part 3 item definition for the Electric Power Steering. The item is the
+    steering-assist function and its electronic control: it senses driver torque and
+    steering angle, computes speed-adaptive assist, and drives the assist motor through
+    the column/rack mechanism. The driver and the mechanical steering linkage remain in
+    the loop at all times; assist removal is the safe state.
+    """
+  owner "Functional Safety Manager"
+  tags "ISO-26262", "item-definition", "EPS", "ASIL-D"
+  iso26262part "Part 3 - Item Definition"
+  safetylevel ASIL-D
+
+  def boundary EPSBoundary
+    name "EPS Item Boundary"
+    description "Electronic and electromechanical boundary of the steering-assist item"
+    includes ref block EPSSystem
+    includes ref block TorqueAngleSensor
+    includes ref block Sensors
+    includes ref block MotorControlUnit
+    includes ref block SteeringMotor
+    includes ref block PowerSupply
+    includes ref block Communication
+    includes ref block MechanicalAssist
+
+    def boundary ControlBoundary
+      name "Control Boundary"
+      description "Steering ECU and its sensing/communication interfaces"
+      includes ref block MotorControlUnit
+      includes ref block TorqueAngleSensor
+      includes ref block Sensors
+      includes ref block Communication
+
+    def boundary ActuationBoundary
+      name "Actuation Boundary"
+      description "Assist motor, power supply, and mechanical assist mechanism"
+      includes ref block SteeringMotor
+      includes ref block PowerSupply
+      includes ref block MechanicalAssist
+
+  def operatingmode NormalAssist
+    name "Normal Assist"
+    description "Assist delivered during normal driving"
+    conditions "Ignition on, supply in range, valid sensors, vehicle in motion or parking"
+    safetylevel ASIL-D
+
+    def operatingmode ParkingAssist
+      name "Parking / Low-Speed Assist"
+      description "High assist at parking speeds"
+      conditions "Vehicle speed 0-15 km/h"
+      safetylevel ASIL-D
+
+    def operatingmode HighwayAssist
+      name "Highway Assist"
+      description "Reduced assist at high speed"
+      conditions "Vehicle speed > 100 km/h"
+      safetylevel ASIL-D
+
+  def operatingmode ADASMode
+    name "ADAS Actuation"
+    description "EPS executing ADAS steering overlay requests"
+    conditions "ADAS function active and requesting steering within authority"
+    safetylevel ASIL-D
+
+  def operatingmode Derated
+    name "Derated Operation"
+    description "Reduced assist due to thermal or supply limits"
+    conditions "ECU/motor temperature above derating threshold, or supply marginal"
+    safetylevel ASIL-B
+
+  def operatingmode SafeState
+    name "Safe State — Manual Steering"
+    description "Assist removed, motor de-energized, manual steering retained"
+    conditions "Safety fault detected or FTTI expired"
+    safetylevel ASIL-D
+
+  itemscope ref function AssistTorqueControl
+  itemscope ref feature CoreSubsystems

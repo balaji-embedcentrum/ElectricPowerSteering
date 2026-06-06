@@ -1,0 +1,42 @@
+use failureset EPSSystemFailures
+use failureset SteeringMotorFailures
+use failureset PowerSupplyFailures
+use failureset CommunicationFailures
+use failureset MechanicalAssistFailures
+
+hdef faulttree LossOfAssistFTA
+  name "Loss-of-Assist Fault Tree"
+  description """
+    Fault tree for the top event 'Sudden Loss of Assist'. Manual steering is retained,
+    so this is ASIL-C. Decomposes power-stage, supply, communication, and mechanical
+    fault paths. Most paths are OR gates because a single element loss removes assist.
+    """
+  owner "Safety Analysis Team"
+  safetylevel ASIL-C
+  tags "FTA", "loss-of-assist", "ASIL-C"
+  topevent ref failuremode FM_SYS_LossOfAssist
+
+  def gate TopOR
+    name "Loss of Assist"
+    description "Any path that removes the assist torque"
+    gatetype or
+    input ref gate ActuationLoss
+    input ref gate SupplyLoss
+    input ref failuremode FM_COM_BusOff
+    output ref failuremode FM_SYS_LossOfAssist
+
+  def gate ActuationLoss
+    name "Actuation Loss"
+    description "Motor or mechanism can no longer deliver assist"
+    gatetype or
+    input ref failuremode FM_MOT_OpenPhase
+    input ref failuremode FM_MECH_CouplingFail
+    output ref gate TopOR
+
+  def gate SupplyLoss
+    name "Supply Loss"
+    description "Loss of usable supply to the ECU/motor"
+    gatetype or
+    input ref failuremode FM_PSU_UnderVoltage
+    input ref failuremode FM_PSU_RegulatorFail
+    output ref gate TopOR

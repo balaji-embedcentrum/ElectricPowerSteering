@@ -1,0 +1,61 @@
+use featureset EPSFeatures
+
+hdef variantset EPS_Standard
+  name "Standard Column-Assist EPS Variant"
+  description """
+    Entry-level column-assist (C-EPS) variant for compact and mid-size passenger
+    cars. PMSM assist motor, up to 8 Nm column torque, 12V supply. All mandatory
+    safety protections enabled. Basic diagnostics (fault logging). CAN-FD only.
+    No comfort features, no cybersecurity package.
+    """
+  owner "Product Engineering"
+  tags "standard", "c-eps", "12V", "entry-level", "passenger-car"
+
+  extends ref feature CoreSubsystems mandatory selected
+    extends ref feature TorqueAngleSensing mandatory selected
+    extends ref feature AssistMotorControl mandatory selected
+      extends ref feature MotorType mandatory selected
+        extends ref feature PMSMMotor alternative selected
+        extends ref feature BLDCMotor alternative
+      extends ref feature FieldOrientedControl mandatory selected
+      extends ref feature SpeedAdaptiveAssist mandatory selected
+      extends ref feature ReturnToCenter optional
+      extends ref feature ActiveDamping optional
+    extends ref feature MechanicalAssist mandatory selected
+      extends ref feature AssistTopology mandatory selected
+        extends ref feature ColumnAssist alternative selected
+        extends ref feature RackAssist alternative
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature SensorPlausibility mandatory selected
+      extends ref feature TorqueMonitor mandatory selected
+      extends ref feature Watchdog mandatory selected
+      extends ref feature SafeStateControl mandatory selected
+      extends ref feature ECCMemory optional
+
+  extends ref feature PerformanceVariants mandatory selected
+    extends ref feature AssistForceClass mandatory selected
+      extends ref feature ForceStandard alternative selected
+      extends ref feature ForcePremium alternative
+      extends ref feature ForceCommercial alternative
+    extends ref feature SupplyVoltage mandatory selected
+      extends ref feature Supply12V alternative selected
+      extends ref feature Supply48V alternative
+
+  extends ref feature SafetyProtections mandatory selected
+    extends ref feature OverCurrentProtection mandatory selected
+    extends ref feature OverTemperatureProtection mandatory selected
+    extends ref feature OverVoltageProtection mandatory selected
+    extends ref feature LossOfAssistDetection mandatory selected
+
+  extends ref feature Diagnostics optional selected
+    extends ref feature FaultLogging mandatory selected
+    extends ref feature LiveMonitoring optional
+    extends ref feature Prognostics optional
+
+  extends ref feature CommInterfaces mandatory selected
+    extends ref feature CANInterface mandatory selected
+    extends ref feature FlexRayInterface optional
+
+  extends ref feature Cybersecurity optional
+    extends ref feature SecureBoot mandatory
+    extends ref feature SecureUpdate optional

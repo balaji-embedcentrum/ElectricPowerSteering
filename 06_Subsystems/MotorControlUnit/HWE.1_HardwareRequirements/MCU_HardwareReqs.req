@@ -1,0 +1,62 @@
+use requirementset MotorControlUnitRequirements
+use block MCU_ControlBoard
+
+hdef requirementset MCU_HardwareReqs
+  name "Steering ECU Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the steering ECU control board, refining the
+    MotorControlUnit subsystem requirements per ASPICE HWE.1. Allocated to the control
+    board block.
+    """
+  owner "ECU Hardware Team"
+  safetylevel ASIL-D
+  level component
+  tags "MCU", "hardware-requirements", "HWE.1"
+
+  def requirement MCU_HWREQ_001
+    name "Lockstep Safety Microcontroller"
+    description "The control board SHALL use an ASIL-D capable microcontroller with lockstep cores, ECC memory, and built-in self-test."
+    rationale "Hardware basis for ASIL-D computation integrity."
+    verificationcriteria "Device datasheet/safety manual review and self-test verification."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MCU_REQ_001
+    allocatedto ref block MCU_ControlBoard
+
+  def requirement MCU_HWREQ_002
+    name "Independent Watchdog"
+    description "The control board SHALL include an external windowed watchdog with an independent clock source able to force the safe-state path."
+    rationale "Level-3 hardware monitoring independent of the main MCU."
+    verificationcriteria "Bench test of watchdog window and safe-path actuation."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MCU_REQ_005
+    allocatedto ref block MCU_ControlBoard
+
+  def requirement MCU_HWREQ_003
+    name "Safe-State Hardware Path"
+    description "The control board SHALL provide a hardware path that disables the gate drivers / engages active short-circuit independent of MCU software."
+    rationale "Guarantees assist removal even with software hung."
+    verificationcriteria "Fault injection confirms hardware safe-state actuation."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MCU_REQ_004
+    allocatedto ref block MCU_ControlBoard
+
+  def requirement MCU_HWREQ_004
+    name "Redundant ADC Acquisition"
+    description "The control board SHALL acquire phase currents and torque/angle signals on independent ADC paths for cross-checking."
+    rationale "Supports plausibility and monitor independence."
+    verificationcriteria "Verify independent ADC channels and sampling."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MCU_REQ_003
+    allocatedto ref block MCU_ControlBoard

@@ -1,0 +1,95 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block Communication
+
+hdef requirementset CommunicationRequirements
+  name "Communication Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the EPS Communication subsystem, refining the
+    EPS system requirements SYS_REQ_015 (vehicle network communication) and
+    SYS_REQ_016 (UDS diagnostics). Allocated to the Communication block and further
+    refined by the SWE.1 software and HWE.1 hardware requirement sets.
+    """
+  owner "Communication Team"
+  safetylevel ASIL-B
+  level subsystem
+  tags "communication", "CAN-FD", "UDS", "subsystem-requirements"
+
+  def requirement COM_REQ_001
+    name "CAN-FD Network Scheduling"
+    description """
+      The Communication subsystem SHALL transmit the EPS status frame (EPS_Status)
+      on the CAN-FD bus every 10 ms with a jitter not exceeding +/-1 ms, and SHALL
+      receive the vehicle-speed frame (VehicleSpeed) with a maximum end-to-end latency
+      of 20 ms, operating at 500 kbit/s nominal / 5 Mbit/s data-phase.
+    """
+    rationale "Refines the OEM communication matrix timing and network integration requirement."
+    verificationcriteria "CAN-FD analyser confirms cycle time, jitter, and latency across the operating temperature range."
+    reqtype interface
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_015
+    implements ref function CommunicationManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_002
+    name "Bus-Off Detection and Recovery"
+    description """
+      The Communication subsystem SHALL detect a CAN bus-off condition within 1 ms,
+      SHALL attempt bus-off recovery per ISO 11898-1 (128 x 11 recessive bits),
+      SHALL re-integrate within 500 ms, and SHALL assert a fault flag to FaultManagement
+      if re-integration fails after 3 consecutive attempts.
+    """
+    rationale """
+      Refines the communication fault-tolerance requirement. A persistent bus-off
+      without escalation would silently deprive the assist law of VehicleSpeed,
+      causing undetected speed-adaptive assist degradation.
+    """
+    verificationcriteria "Fault-injection test: inject dominant stuffing error; confirm detection, recovery attempts, and fault escalation timing."
+    reqtype safety
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_015
+    implements ref function CommunicationManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_003
+    name "UDS Diagnostic Services"
+    description """
+      The Communication subsystem SHALL support UDS services: DiagnosticSessionControl
+      (0x10), ECUReset (0x11), ReadDataByIdentifier (0x22), ReadDTCInformation (0x19),
+      ClearDiagnosticInformation (0x14), RoutineControl (0x31), and
+      RequestDownload (0x34) within a programming session. DTCs SHALL be stored in
+      non-volatile memory with freeze frames per ISO 14229-1.
+    """
+    rationale "Refines the OEM diagnostics and workshop serviceability requirement."
+    verificationcriteria "UDS session matrix test: exercise each service; confirm correct positive/negative responses and NV DTC persistence after power cycle."
+    reqtype functional
+    status approved
+    safetylevel QM
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_016
+    implements ref function DiagnosticManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_004
+    name "ADAS Request Reception and Plausibility"
+    description """
+      The Communication subsystem SHALL receive the ADAS steering overlay request
+      frame every 10 ms, validate message counter and checksum (or SecOC MAC when
+      the Cybersecurity feature is enabled), and provide the ADASRequest signal to
+      the MotorControlUnit within 15 ms of the frame arrival.
+      An invalid or missing frame SHALL cause the signal to be set to the safe
+      default (zero overlay) within one missed cycle.
+    """
+    rationale "Refines the ADAS interface communication requirement; ASIL-D signal path starts at this receive function."
+    verificationcriteria "Inject invalid counter, bad CRC, and missing frame; confirm default substitution and fault flag within one cycle."
+    reqtype interface
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_015
+    implements ref function CommunicationManagement
+    allocatedto ref block Communication

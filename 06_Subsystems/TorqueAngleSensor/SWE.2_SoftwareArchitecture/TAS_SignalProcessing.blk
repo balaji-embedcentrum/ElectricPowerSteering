@@ -1,0 +1,28 @@
+use block TorqueAngleSensor
+use interfaceset TorqueAngleSensorInterfaces
+use interfaceset EPSSystemInterfaces
+
+hdef block TAS_SignalProcessing
+  name """TAS Signal Processing Software Element"""
+  description """
+    Software element of the TorqueAngleSensor subsystem. Implements the 1 ms SPI
+    acquisition task for both sensor ASIC channels, frame CRC verification, dual-channel
+    plausibility comparison with configurable threshold and debounce, 2nd-order Butterworth
+    low-pass filtering at 200 Hz, end-of-line offset compensation, and fault flag
+    generation. Outputs validated DriverTorque, SteeringAngle, and SteeringAngleValidated
+    to the subsystem interface. Developed to ASIL-D; the plausibility-check routine runs
+    in a freedom-from-interference partition separate from the main application layer.
+  """
+  owner """Sensing Software Team"""
+  level module
+  safetylevel ASIL-D
+  blocktype component
+  tags "software", "TAS", "signal-processing", "plausibility", "ASIL-D", "AUTOSAR"
+  needs ref signal TAS_SPIDataChA
+  needs ref signal TAS_SPIDataChB
+  provides ref signal DriverTorque
+  provides ref signal SteeringAngle
+  provides ref signal SteeringAngleValidated
+  provides ref signal TAS_SensorHealth
+  provides ref operation TAS_PlausibilityCheck
+  decomposedfrom ref block TorqueAngleSensor

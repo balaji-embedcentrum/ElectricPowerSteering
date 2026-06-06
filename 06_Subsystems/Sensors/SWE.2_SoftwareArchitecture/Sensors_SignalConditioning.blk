@@ -1,0 +1,34 @@
+use block Sensors
+use functionset EPSSystemFunctions
+use interfaceset SensorsInterfaces
+use interfaceset EPSSystemInterfaces
+
+hdef block Sensors_SignalConditioning
+  name """Sensors Signal Conditioning Software"""
+  description """
+    The signal-conditioning software component of the Sensors subsystem.
+    Executes each PWM period (62.5 us) to read the RDC angle word, apply
+    gain/offset calibration to the three ADC current channels, run the
+    Kirchhoff Current Law plausibility check, convert the NTC ADC count to
+    temperature using the Steinhart-Hart equation, and publish the
+    system-level signals RotorPosition, MotorSpeed, PhaseCurrentA/B/C, and
+    MotorTemperature. Raises resolver and current-sensor fault flags to the
+    FaultManagement function within the diagnostic latency budget.
+  """
+  owner """Sensing Team"""
+  level module
+  safetylevel ASIL-D
+  blocktype component
+  tags "software", "signal-conditioning", "resolver", "current", "NTC", "ASIL-D"
+  needs ref signal RDCOutput
+  needs ref signal ADCCurrentSamples
+  needs ref signal NTCVoltage
+  provides ref signal RotorPosition
+  provides ref signal MotorSpeed
+  provides ref signal PhaseCurrentA
+  provides ref signal PhaseCurrentB
+  provides ref signal PhaseCurrentC
+  provides ref signal MotorTemperature
+  decomposedfrom ref block Sensors
+  implements ref function MotorPositionSensing
+  implements ref function PhaseCurrentSensing

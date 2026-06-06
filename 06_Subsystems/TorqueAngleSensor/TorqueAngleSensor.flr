@@ -1,0 +1,84 @@
+use functionset EPSSystemFunctions
+use requirementset TorqueAngleSensorRequirements
+use failureset EPSSystemFailures
+use block TorqueAngleSensor
+use testset EPSSystemTests
+
+hdef failureset TorqueAngleSensorFailures
+  name "Torque/Angle Sensor FMEA"
+  description """
+    Failure Mode and Effects Analysis for the dual-redundant torque and angle sensor
+    subsystem. Covers dual-channel signal divergence, systematic offset drift due to
+    temperature or ageing, and total signal loss, and their propagation to the
+    system-level self-steering safety hazard. All failure modes are ASIL-D and must
+    be detected within the sensor diagnostic test interval of 10 ms.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level subsystem
+  timingreference ms
+  occursin ref block TorqueAngleSensor
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "TAS", "sensor", "dual-channel", "ASIL-D"
+
+  def failuremode FM_TAS_ChannelMismatch
+    name "Dual-Channel Torque/Angle Mismatch"
+    description "Channel A and Channel B sensor outputs diverge beyond the plausibility threshold due to an electrical fault (open circuit, short, ASIC failure) or mechanical misalignment on one channel; the assist law receives an incorrect torque or angle value"
+    owner "Reliability Engineering"
+    failurerate 3.0e-8
+    severity 10
+    occurrence 2
+    detectability 2
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    effects ref failuremode FM_SYS_SelfSteering within 20
+    detectedby ref function FaultManagement within 10
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement TAS_REQ_003
+    allocatedto ref block TorqueAngleSensor
+
+  def failuremode FM_TAS_OffsetDrift
+    name "Sensor Offset Drift"
+    description "Systematic DC offset shift on one or both channels due to temperature excursion, mechanical creep of the torsion bar, or ASIC reference voltage ageing; leads to a biased torque reading that commands unintended assist"
+    owner "Reliability Engineering"
+    failurerate 5.0e-8
+    severity 9
+    occurrence 3
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 20
+    faulttolerancetime 50
+    propagationdelay 10
+    recoverytime 200
+    effects ref failuremode FM_SYS_SelfSteering within 20
+    detectedby ref function FaultManagement within 20
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TorqueAngleSensor
+
+  def failuremode FM_TAS_SignalLoss
+    name "Complete Sensor Signal Loss"
+    description "Total loss of both channel outputs (power supply failure, connector open circuit, or simultaneous ASIC failure) resulting in no valid torque or angle signal to the assist law"
+    owner "Reliability Engineering"
+    failurerate 2.0e-8
+    severity 7
+    occurrence 2
+    detectability 2
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 5
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    detectedby ref function FaultManagement within 5
+    mitigatedby ref function SafeStateTransition within 30
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TorqueAngleSensor

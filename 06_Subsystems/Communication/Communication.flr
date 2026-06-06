@@ -1,0 +1,104 @@
+use functionset EPSSystemFunctions
+use requirementset CommunicationRequirements
+use failureset EPSSystemFailures
+use block Communication
+use testset EPSSystemTests
+
+hdef failureset CommunicationFailures
+  name "Communication Subsystem FMEA"
+  description """
+    Failure Mode and Effects Analysis for the EPS Communication subsystem.
+    Covers CAN-FD bus-off, message loss, message corruption, and UDS session
+    lockup, and their propagation to the system-level loss-of-assist and
+    degraded-operation failure effects. Bus-off is the highest-severity failure
+    because it silently removes VehicleSpeed from the assist law and suppresses
+    ADAS request reception.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-B
+  level subsystem
+  timingreference ms
+  occursin ref block Communication
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "communication", "CAN-FD", "UDS", "ASIL-B"
+
+  def failuremode FM_COM_BusOff
+    name "CAN Bus-Off"
+    description """
+      The CAN-FD controller enters the Bus-Off state (TEC > 255 per ISO 11898-1)
+      due to excessive transmission errors caused by EMC disturbance, wiring fault,
+      or dominant-bit stuffing injection. All transmission and reception ceases.
+      The assist law loses VehicleSpeed, defaulting to worst-case (low-speed) assist
+      gain, and ADAS requests are suppressed to the safe zero-overlay default.
+    """
+    owner "Reliability Engineering"
+    failurerate 3.0e-7
+    severity 7
+    occurrence 3
+    detectability 2
+    actionpriority high
+    safetylevel ASIL-B
+    faultdetectiontime 1
+    faulttolerancetime 100
+    propagationdelay 1
+    recoverytime 500
+    effects ref failuremode FM_SYS_LossOfAssist within 100
+    detectedby ref function CommunicationManagement within 1
+    mitigatedby ref function SafeStateTransition within 100
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement COM_REQ_002
+    allocatedto ref block Communication
+
+  def failuremode FM_COM_MessageLoss
+    name "Periodic Message Loss"
+    description """
+      One or more periodic CAN-FD frames (VehicleSpeed, ADASRequest, or EPS_Status)
+      are not received or transmitted within their allowed missing-cycle count.
+      Causes: ECU overload, buffer overflow, or intermittent transceiver power loss.
+      The communication stack substitutes safe default values (zero VehicleSpeed
+      substitution = maximum assist gain; zero ADAS overlay) and sets a fault flag.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-7
+    severity 6
+    occurrence 3
+    detectability 2
+    actionpriority medium
+    safetylevel ASIL-B
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 200
+    effects ref failuremode FM_SYS_LossOfAssist within 100
+    detectedby ref function CommunicationManagement within 20
+    mitigatedby ref function FaultManagement within 100
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement COM_REQ_001
+    allocatedto ref block Communication
+
+  def failuremode FM_COM_Corruption
+    name "CAN Frame Data Corruption"
+    description """
+      Payload bits of a safety-relevant CAN-FD frame (VehicleSpeed or ADASRequest)
+      are flipped by EMC or wiring fault, bypassing CRC detection due to residual
+      error probability (< 1e-11 per frame for CAN-FD CRC-17/21). Results in a
+      plausible but incorrect VehicleSpeed value or erroneous ADAS overlay request
+      being forwarded to the assist law.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-8
+    severity 8
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-B
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 200
+    effects ref failuremode FM_SYS_LossOfAssist within 50
+    detectedby ref function CommunicationManagement within 10
+    mitigatedby ref function FaultManagement within 50
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement COM_REQ_004
+    allocatedto ref block Communication

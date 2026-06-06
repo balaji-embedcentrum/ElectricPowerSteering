@@ -1,0 +1,79 @@
+use requirementset MotorControlUnitRequirements
+use functionset MCU_ControlFunctions
+use block MCU_ControlSoftware
+
+hdef requirementset MCU_SoftwareReqs
+  name "Steering ECU Software Requirements (SWE.1)"
+  description """
+    Software requirements for the steering ECU, refining the MotorControlUnit subsystem
+    requirements per ASPICE SWE.1. Allocated to the control-software block.
+    """
+  owner "ECU Software Team"
+  safetylevel ASIL-D
+  level module
+  tags "MCU", "software-requirements", "SWE.1"
+
+  def requirement MCU_SWREQ_001
+    name "Current Loop Implementation"
+    description "The software SHALL implement Park/Clarke transforms and d/q current PI regulators executed every PWM period."
+    rationale "Realizes field-oriented control in software."
+    verificationcriteria "Unit test of transform and PI math against reference vectors."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement MCU_REQ_002
+    implements ref function CurrentControlLoop
+    allocatedto ref block MCU_ControlSoftware
+
+  def requirement MCU_SWREQ_002
+    name "SVPWM Modulation"
+    description "The software SHALL generate 6-channel SVPWM with configurable dead-time and overmodulation handling."
+    rationale "Realizes motor drive modulation in software."
+    verificationcriteria "Unit test of SVPWM duty computation; bench verification of dead-time."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement MCU_REQ_002
+    implements ref function SVPWMModulator
+    allocatedto ref block MCU_ControlSoftware
+
+  def requirement MCU_SWREQ_003
+    name "Torque Envelope Monitor (Partition)"
+    description "The software SHALL implement the level-2 torque-envelope monitor in a freedom-from-interference partition independent of the assist law."
+    rationale "ASIL-D independence for the monitoring channel."
+    verificationcriteria "Memory-protection test demonstrates partition isolation; fault injection confirms detection."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement MCU_REQ_003
+    implements ref function TorqueEnvelopeMonitor
+    allocatedto ref block MCU_ControlSoftware
+
+  def requirement MCU_SWREQ_004
+    name "Fault Debouncing and Classification"
+    description "The software SHALL debounce and classify faults and select the response (derate, warn, safe state) per the fault catalogue."
+    rationale "Avoids false trips while meeting the FTTI."
+    verificationcriteria "Fault injection across the catalogue verifies classification and timing."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement MCU_REQ_005
+    implements ref function FaultDebouncer
+    allocatedto ref block MCU_ControlSoftware
+
+  def requirement MCU_SWREQ_005
+    name "Watchdog Handshake Task"
+    description "The software SHALL implement the windowed watchdog question/answer task at the configured rate."
+    rationale "Level-3 monitoring participation."
+    verificationcriteria "Verify Q/A timing and that a hang triggers safe state."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement MCU_REQ_005
+    implements ref function FaultDebouncer
+    allocatedto ref block MCU_ControlSoftware

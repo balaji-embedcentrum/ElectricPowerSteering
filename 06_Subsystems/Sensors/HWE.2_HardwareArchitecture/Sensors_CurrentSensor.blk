@@ -1,0 +1,56 @@
+use block Sensors
+use interfaceset SensorsInterfaces
+
+hdef block Sensors_CurrentSensor
+  name """Phase Current and Temperature Sensor Hardware"""
+  description """
+    The phase-current and motor-temperature sensing hardware element. Three low-
+    side inline shunt resistors (0.5 mOhm, 0.5 %, 50 ppm/K, rated 150 A) are
+    placed in the motor phase return paths between the inverter low-side switches
+    and ground. Differential instrumentation amplifiers (gain = 20 V/V) amplify
+    the shunt voltage (full-scale +/-75 mV at 150 A) to the ADC input range
+    (+/-1.65 V), biased to mid-supply for bipolar operation. Three synchronised
+    12-bit SAR ADC channels sample at the PWM period centre (bottom of the
+    triangular carrier) to avoid switching noise. An NTC thermistor (10 kOhm
+    at 25 degC, B = 3950 K) is embedded in the motor winding former; it forms
+    a voltage divider with a precision 10 kOhm pullup and is read by a fourth
+    12-bit ADC channel.
+  """
+  owner """Sensing Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "hardware", "current-sensor", "shunt", "NTC", "ADC", "ASIL-D"
+  provides ref signal ADCCurrentSamples
+  provides ref signal NTCVoltage
+  decomposedfrom ref block Sensors
+
+  def characteristic ShuntResistance
+    name """Phase Shunt Resistance"""
+    description """Nominal resistance of each low-side inline current-sense shunt"""
+    chartype critical
+    unit """mOhm"""
+    nominalvalue """0.500"""
+    upperlimit """0.503"""
+    lowerlimit """0.497"""
+    tolerance """0.003"""
+    controlmethod """4-wire Kelvin resistance measurement at 25 degC after reflow"""
+    measuringequipment """Calibrated micro-ohmmeter"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-SENS-CS-001"""
+
+  def characteristic NTCNominalResistance
+    name """NTC Thermistor Nominal Resistance"""
+    description """NTC resistance at 25 degC reference temperature"""
+    chartype significant
+    unit """kOhm"""
+    nominalvalue """10.0"""
+    upperlimit """10.1"""
+    lowerlimit """9.9"""
+    tolerance """0.1"""
+    controlmethod """Resistance measurement at 25 degC +/-0.1 degC"""
+    measuringequipment """Calibrated resistance bridge + temperature bath"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-SENS-CS-002"""

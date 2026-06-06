@@ -1,0 +1,104 @@
+use functionset EPSSystemFunctions
+use requirementset SensorsRequirements
+use failureset EPSSystemFailures
+use block Sensors
+use testset EPSSystemTests
+
+hdef failureset SensorsFailures
+  name "Sensors Subsystem FMEA"
+  description """
+    Failure Mode and Effects Analysis for the motor Sensors subsystem. Covers
+    resolver tracking faults (wrong rotor angle to the FOC Park transform),
+    phase-current sensor offset faults (biased current feedback producing
+    unwanted d/q current), and motor temperature sensor faults (undetected
+    overheating). Each mode is traced to a system-level failure and mitigated
+    within the FTTI via FaultManagement and SafeStateTransition.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level subsystem
+  timingreference ms
+  occursin ref block Sensors
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "sensors", "resolver", "current-sensor", "ASIL-D"
+
+  def failuremode FM_SENS_ResolverFault
+    name "Resolver Tracking Fault"
+    description """
+      The resolver-to-digital converter loses tracking lock or delivers an
+      erroneous angle word due to excitation signal loss, broken resolver
+      winding, RDC power supply droop, or EMC-induced corruption. The FOC
+      Park transform then uses an incorrect electrical angle, rotating the
+      d/q frame so that q-axis current commands produce torque in the wrong
+      direction, resulting in reversed assist.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.5e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 5
+    faulttolerancetime 50
+    propagationdelay 10
+    recoverytime 100
+    effects ref failuremode FM_SYS_ReversedAssist within 20
+    detectedby ref function FaultManagement within 5
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement SENS_REQ_003
+    allocatedto ref block Sensors
+
+  def failuremode FM_SENS_CurrentSensorOffset
+    name "Phase Current Sensor Offset Fault"
+    description """
+      A stuck or drifted ADC channel, a shunt resistor solder-joint failure,
+      or a front-end amplifier offset shift causes a persistent DC bias on one
+      or more phase-current measurements. The biased feedback drives the d/q
+      current regulators to inject a non-zero d or q current at standstill,
+      producing uncommanded assist torque (self-steering effect).
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-7
+    severity 10
+    occurrence 2
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 5
+    faulttolerancetime 50
+    propagationdelay 10
+    recoverytime 100
+    effects ref failuremode FM_SYS_SelfSteering within 20
+    detectedby ref function FaultManagement within 5
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement SENS_REQ_003
+    allocatedto ref block Sensors
+
+  def failuremode FM_SENS_TempSensorFault
+    name "Motor Temperature Sensor Fault"
+    description """
+      Open-circuit or short-circuit NTC thermistor, broken wiring harness, or
+      ADC channel failure causes an incorrect motor temperature reading. An
+      erroneously low reading suppresses thermal derating, allowing motor
+      winding overheating and potential insulation breakdown; an erroneously
+      high reading causes premature assist reduction.
+    """
+    owner "Reliability Engineering"
+    failurerate 3.0e-8
+    severity 7
+    occurrence 2
+    detectability 3
+    actionpriority medium
+    safetylevel ASIL-B
+    faultdetectiontime 50
+    faulttolerancetime 500
+    propagationdelay 100
+    recoverytime 200
+    detectedby ref function FaultManagement within 50
+    mitigatedby ref function SafeStateTransition within 200
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement SENS_REQ_004
+    allocatedto ref block Sensors

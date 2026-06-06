@@ -1,0 +1,87 @@
+use block PowerSupply
+use interfaceset PowerSupplyInterfaces
+
+hdef block PSU_Regulator
+  name """PSU Voltage Regulator and Protection Board"""
+  description """
+    The PSU_Regulator is the hardware component implementing the Power Supply
+    subsystem. Contains the synchronous buck/boost DC-DC converter, LV 124
+    Class-C TVS load-dump clamp, reverse-polarity P-channel MOSFET, and
+    dedicated hardware UV/OV comparators driving the power-good bus. Produces
+    regulated 5V (logic), 3.3V (I/O), and 12V (gate-drive) rails from a 12V
+    or 48V vehicle battery input. Provides power-good and fault-status signals
+    to the Motor Control Unit.
+  """
+  owner """ECU Hardware Team"""
+  level component
+  safetylevel ASIL-C
+  blocktype component
+  tags "hardware", "regulator", "buck-boost", "LV124", "TVS", "reverse-polarity", "power-good"
+  needs ref signal PSUFaultStatus
+  provides ref signal Rail5V
+  provides ref signal Rail3V3
+  provides ref signal Rail12VGateDrive
+  provides ref signal PowerGood
+  provides ref signal PSUFaultStatus
+  provides ref operation PSUSelfTest
+  decomposedfrom ref block PowerSupply
+
+  def characteristic RegulatorEfficiency
+    name """DC-DC Converter Efficiency"""
+    description """Power conversion efficiency of the synchronous buck/boost regulator at nominal load (full assist current)"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """92.0"""
+    upperlimit """100.0"""
+    lowerlimit """88.0"""
+    tolerance """1.0"""
+    controlmethod """Bench power-in vs. power-out measurement at nominal 13.5V input, full load"""
+    measuringequipment """Calibrated power analyser"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-PSU-HW-001"""
+
+  def characteristic RailRippleVoltage
+    name """5V Rail Output Ripple"""
+    description """Peak-to-peak ripple voltage on the 5V logic rail under maximum load switching at 16 kHz PWM"""
+    chartype critical
+    unit """mV"""
+    nominalvalue """20.0"""
+    upperlimit """50.0"""
+    lowerlimit """0.0"""
+    tolerance """5.0"""
+    controlmethod """Oscilloscope measurement with 20 MHz bandwidth limit at 5V rail sense point under full motor load"""
+    measuringequipment """Oscilloscope + current clamp"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-PSU-HW-002"""
+
+  def characteristic PowerGoodDeassertLatency
+    name """Power-Good Deassert Latency"""
+    description """Time from rail going out of regulation to power-good signal deasserting (hardware comparator path only)"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """0.5"""
+    upperlimit """1.0"""
+    lowerlimit """0.1"""
+    tolerance """0.1"""
+    controlmethod """Inject rail step fault; oscilloscope capture of rail vs. power-good falling edge"""
+    measuringequipment """Oscilloscope"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-PSU-HW-003"""
+
+  def characteristic QuiescentCurrent
+    name """Quiescent Supply Current"""
+    description """Total current drawn from the vehicle supply in ignition-on, assist-disabled (standby) state"""
+    chartype significant
+    unit """mA"""
+    nominalvalue """15.0"""
+    upperlimit """25.0"""
+    lowerlimit """5.0"""
+    tolerance """2.0"""
+    controlmethod """Bench current measurement with all regulated loads active, assist motor disabled"""
+    measuringequipment """Calibrated source-meter"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-PSU-HW-004"""

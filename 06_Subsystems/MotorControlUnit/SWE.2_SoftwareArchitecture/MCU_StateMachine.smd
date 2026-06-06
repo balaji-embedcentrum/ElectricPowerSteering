@@ -1,0 +1,70 @@
+use functionset MCU_ControlFunctions
+use block MCU_ControlSoftware
+
+hdef statemachine MCU_StateMachine
+  name "Steering ECU Software Execution States"
+  description """
+    Execution-state machine of the steering ECU control software: from boot self-test
+    through the running control/monitor loop to the monitor-trip and safe-output states.
+    """
+  owner "ECU Software Team"
+  safetylevel ASIL-D
+  status approved
+  allocatedto ref block MCU_ControlSoftware
+
+  def state BootSelfTest
+    name "Boot Self-Test"
+    description "Startup self-test of CPU, memory, ADC, and safety partition"
+    owner "ECU Software Team"
+    status implemented
+    initialstate true
+
+  def state RunControl
+    name "Run Control + Monitor"
+    description "Normal execution: assist law, FOC, and the level-2 monitor running together"
+    owner "ECU Software Team"
+    status implemented
+
+  def state MonitorTrip
+    name "Monitor Trip"
+    description "Level-2 monitor or fault manager has flagged a violation; confirming and classifying"
+    owner "ECU Software Team"
+    status implemented
+
+  def state SafeOutput
+    name "Safe Output"
+    description "Software commands the hardware safe-state path; outputs forced to safe"
+    owner "ECU Software Team"
+    status implemented
+    endstate true
+
+  def transition BootDone
+    name "Boot Complete"
+    description "Self-test passed"
+    from ref state BootSelfTest
+    to ref state RunControl
+    condition "selftest_passed"
+    call ref function CurrentControlLoop
+
+  def transition MonitorFlag
+    name "Monitor Flags Violation"
+    description "Torque-envelope monitor detects a violation"
+    from ref state RunControl
+    to ref state MonitorTrip
+    condition "torque_envelope_violated OR fault_pending"
+    call ref function TorqueEnvelopeMonitor
+
+  def transition ConfirmFault
+    name "Fault Confirmed"
+    description "Fault debounced and confirmed; command safe state"
+    from ref state MonitorTrip
+    to ref state SafeOutput
+    condition "fault_confirmed"
+    call ref function FaultDebouncer
+
+  def transition FalseAlarm
+    name "Transient Cleared"
+    description "Flagged condition not confirmed within debounce window"
+    from ref state MonitorTrip
+    to ref state RunControl
+    condition "fault_not_confirmed"

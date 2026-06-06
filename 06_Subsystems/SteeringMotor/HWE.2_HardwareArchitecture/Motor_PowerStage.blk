@@ -1,0 +1,132 @@
+use block SteeringMotor
+use interfaceset SteeringMotorInterfaces
+
+hdef block Motor_PowerStage
+  name """Motor Three-Phase MOSFET Inverter Bridge"""
+  description """
+    Three-phase H-bridge power stage that converts the DC bus voltage to the
+    three-phase switched voltages required by the PMSM assist motor. Comprises
+    six N-channel automotive-grade MOSFETs (two per phase leg), isolated gate
+    drivers with desaturation (DESAT) detection, three low-side shunt current
+    sensors, a hardware over-current comparator per phase, and an active
+    short-circuit (ASC) control logic block. The ASC logic simultaneously
+    closes all three low-side switches on a safe-state command, limiting back-
+    EMF braking torque. Hardware only — receives gate commands from the Motor
+    Control Unit and executes the hardware OCP and ASC paths independently of
+    the control software.
+  """
+  owner """Power Electronics Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "power-stage", "inverter", "MOSFET", "gate-driver", "ASC", "OCP", "hardware", "ASIL-D"
+  needs ref signal GateDriveEnable
+  provides ref signal OverCurrentTrip
+  provides ref signal PhaseVoltages
+  provides ref operation ActiveShortCircuit
+  decomposedfrom ref block SteeringMotor
+
+  def characteristic ContinuousDrainCurrent
+    name """MOSFET Continuous Drain Current (per device)"""
+    description """Maximum continuous drain current of each MOSFET at 100 degC case temperature; governs thermal sizing of the bridge"""
+    chartype critical
+    unit """A"""
+    nominalvalue """120.0"""
+    upperlimit """120.0"""
+    lowerlimit """100.0"""
+    tolerance """5.0"""
+    controlmethod """Device datasheet review and thermal simulation at rated load"""
+    measuringequipment """Thermal camera + power analyser"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PS-001"""
+
+  def characteristic OnStateResistance
+    name """MOSFET On-State Resistance (RDSon at 25 degC)"""
+    description """MOSFET channel resistance in the on-state; drives conduction loss and thermal model"""
+    chartype critical
+    unit """mOhm"""
+    nominalvalue """1.8"""
+    upperlimit """2.5"""
+    lowerlimit """1.2"""
+    tolerance """0.2"""
+    controlmethod """Four-wire measurement of drain-source voltage at rated gate bias and 10 A current"""
+    measuringequipment """Precision source-measure unit"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PS-002"""
+
+  def characteristic OverCurrentThresholdHW
+    name """Hardware Over-Current Trip Threshold"""
+    description """Phase current level at which the hardware comparator immediately disables all gate drives; set by shunt value and comparator reference"""
+    chartype critical
+    unit """A"""
+    nominalvalue """85.0"""
+    upperlimit """90.0"""
+    lowerlimit """80.0"""
+    tolerance """2.5"""
+    controlmethod """Current ramp injection into shunt sense path; measure threshold at comparator trip"""
+    measuringequipment """Calibrated current source + oscilloscope"""
+    samplingplan """100% EOL"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MOT-PS-003"""
+
+  def characteristic OCPTripTime
+    name """Hardware OCP Gate-Disable Latency"""
+    description """Time from threshold crossing at the shunt comparator input to all gate-drive outputs disabled; critical ASIL-D timing parameter"""
+    chartype critical
+    unit """us"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """10.0"""
+    tolerance """5.0"""
+    controlmethod """Edge-trigger measurement from shunt comparator threshold to last gate output falling edge"""
+    measuringequipment """Oscilloscope with 4-channel simultaneous capture"""
+    samplingplan """100% EOL"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MOT-PS-004"""
+
+  def characteristic ASCEngagementTime
+    name """Active Short-Circuit Engagement Time"""
+    description """Time from assertion of ASC command input to all three low-side MOSFETs fully on; determines worst-case braking torque transient"""
+    chartype critical
+    unit """us"""
+    nominalvalue """200.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """25.0"""
+    controlmethod """Assert ASC command; oscilloscope measures time from command edge to all three low-side gate voltages > Vth"""
+    measuringequipment """Oscilloscope with 4-channel simultaneous capture"""
+    samplingplan """Type test + sample EOL"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """EPS-MOT-PS-005"""
+
+  def characteristic BusCap
+    name """DC Bus Capacitance"""
+    description """Total DC-link filter capacitance across the inverter bus; limits bus voltage ripple and stores energy for transient current demand"""
+    chartype significant
+    unit """uF"""
+    nominalvalue """470.0"""
+    upperlimit """560.0"""
+    lowerlimit """390.0"""
+    tolerance """47.0"""
+    controlmethod """LCR bridge measurement at 100 Hz; confirm ripple voltage <= 500 mV at rated load"""
+    measuringequipment """Precision LCR bridge + oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PS-006"""
+
+  def characteristic SwitchingFrequency
+    name """PWM Switching Frequency"""
+    description """MOSFET switching frequency as commanded by the MCU gate signals; must match system-level PWM frequency parameter"""
+    chartype critical
+    unit """kHz"""
+    nominalvalue """16.0"""
+    upperlimit """16.5"""
+    lowerlimit """15.5"""
+    tolerance """0.5"""
+    controlmethod """Oscilloscope measurement of gate-drive waveform frequency"""
+    measuringequipment """Oscilloscope"""
+    samplingplan """Type test + 100% EOL check via MCU"""
+    inspectionfrequency """Every unit + design validation"""
+    documentreference """EPS-MOT-PS-007"""

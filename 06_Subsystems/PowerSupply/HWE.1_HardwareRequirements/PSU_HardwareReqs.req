@@ -1,0 +1,91 @@
+use requirementset PowerSupplyRequirements
+use block PSU_Regulator
+
+hdef requirementset PSU_HardwareReqs
+  name "Power Supply Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the PSU_Regulator component, refining the
+    PowerSupply subsystem requirements per ASPICE HWE.1. Allocated to the
+    PSU_Regulator block. Addresses regulator topology, load-dump protection,
+    reverse-polarity protection, and power-good monitoring at the hardware level.
+    """
+  owner "ECU Hardware Team"
+  safetylevel ASIL-C
+  level component
+  tags "PSU", "hardware-requirements", "HWE.1", "regulator", "LV124"
+
+  def requirement PSU_HWREQ_001
+    name "Synchronous Buck/Boost Regulator with UVLO"
+    description """
+      The PSU_Regulator SHALL implement a synchronous buck/boost DC-DC converter
+      that maintains regulated 5V (+/-2%), 3.3V (+/-2%), and 12V gate-drive
+      (+/-5%) outputs across the full input voltage range of 9V to 16V (12V
+      variant) or 36V to 52V (48V variant), including under-voltage lockout
+      (UVLO) that disables outputs below 8V input to prevent unregulated
+      operation.
+    """
+    rationale "Defines the regulator topology and regulation accuracy required to supply the MCU and gate-drivers reliably across all operating conditions."
+    verificationcriteria "Bench sweep from UVLO threshold to maximum input; verify all rail accuracies and UVLO actuation voltage."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-C
+    level component
+    refinedfrom ref requirement PSU_REQ_001
+    allocatedto ref block PSU_Regulator
+
+  def requirement PSU_HWREQ_002
+    name "LV 124 Load-Dump Transient Suppressor"
+    description """
+      The PSU_Regulator SHALL incorporate a bidirectional transient voltage
+      suppressor (TVS) clamp on the battery input rated for LV 124 Class-C
+      load-dump pulses (peak 87V, duration 400 ms, source impedance 0.5 Ohm)
+      per DIN EN ISO 16750-2, limiting the clamped voltage to <= 40V to protect
+      all downstream components with a rated voltage >= 40V.
+    """
+    rationale "Prevents permanent damage from load-dump transients; refines PSU_REQ_002 to component selection and rating."
+    verificationcriteria "LV 124 Class-C pulse injection per ISO 16750-2; measure clamp voltage <= 40V and verify no component damage."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-C
+    level component
+    refinedfrom ref requirement PSU_REQ_002
+    allocatedto ref block PSU_Regulator
+
+  def requirement PSU_HWREQ_003
+    name "Reverse-Polarity Protection MOSFET"
+    description """
+      The PSU_Regulator SHALL include a P-channel or N-channel body-diode series
+      MOSFET on the battery input to block reverse-polarity conditions of up to
+      -14V for 60 seconds per LV 124. The MOSFET gate-drive circuit SHALL ensure
+      the device turns off within 1 ms of detecting reverse polarity. No
+      permanent damage SHALL result and full function SHALL be restored within
+      500 ms of correct polarity being re-applied.
+    """
+    rationale "Refines PSU_REQ_003 to hardware implementation; MOSFET preferred over diode to minimize forward-voltage drop and power loss."
+    verificationcriteria "Apply -14V for 60 s per LV 124; verify MOSFET blocking, no damage, and functional recovery within 500 ms."
+    reqtype hardware
+    status approved
+    safetylevel QM
+    level component
+    refinedfrom ref requirement PSU_REQ_003
+    allocatedto ref block PSU_Regulator
+
+  def requirement PSU_HWREQ_004
+    name "Hardware UV/OV Comparators for Power-Good"
+    description """
+      The PSU_Regulator SHALL implement dedicated hardware voltage comparators
+      (independent of the main MCU firmware) on each regulated rail, with
+      fixed hysteresis, that drive the power-good output signal. The
+      comparators SHALL assert a fault within 1 ms of any rail going outside
+      its regulation window, meeting the PSU_REQ_004 deassert latency.
+      Comparator thresholds SHALL be set by resistor dividers with tolerance
+      <= 1%.
+    """
+    rationale "Hardware comparators ensure fault detection independent of MCU software, supporting ASIL-C diagnostic coverage for the supply monitoring function."
+    verificationcriteria "Inject stepwise rail faults; verify power-good deasserts within 1 ms via oscilloscope; verify resistor-divider tolerance at EOL."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-C
+    level component
+    refinedfrom ref requirement PSU_REQ_004
+    allocatedto ref block PSU_Regulator

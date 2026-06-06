@@ -1,0 +1,68 @@
+use block SteeringMotor
+
+hdef interfaceset SteeringMotorInterfaces
+  name "Steering Motor Subsystem Internal Interfaces"
+  description """
+    Interfaces internal to the SteeringMotor subsystem: signals and data types
+    exchanged between the Motor_PMSM and Motor_PowerStage sub-blocks, and the
+    internal health and protection signals exposed within the subsystem boundary.
+    Covers three-phase terminal voltages applied by the inverter, the gate-drive
+    enable/disable bus, the hardware over-current trip flag, and the active
+    short-circuit command.
+    """
+  owner "Power Electronics Team"
+  tags "motor", "internal-interfaces", "power-stage", "PMSM"
+  safetylevel ASIL-D
+  allocatedto ref block SteeringMotor
+
+  def datatype PhaseVoltageData
+    name "Three-Phase Voltage Data"
+    description "Instantaneous phase-to-bus-midpoint voltages Va, Vb, Vc applied to the PMSM stator (V)"
+    level subsystem
+
+  def datatype GateDriveData
+    name "Gate Drive Command Data"
+    description "Six-channel high-side / low-side gate enable/disable signals with dead-time interlock"
+    level subsystem
+
+  def datatype MotorHealthData
+    name "Motor Health Data"
+    description "Composite: winding temperature, bus voltage, OCP trip status, desaturation fault flag"
+    level subsystem
+
+  def datatype ASCCommandData
+    name "Active Short-Circuit Command Data"
+    description "Boolean command to engage all-low-side (or all-high-side) active short-circuit; includes debounce counter"
+    level subsystem
+
+  def signal PhaseVoltages
+    name "Phase Terminal Voltages"
+    description "Instantaneous three-phase voltages (Va, Vb, Vc) from the inverter bridge to the PMSM stator terminals"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype PhaseVoltageData
+    safetylevel ASIL-D
+
+  def signal GateDriveEnable
+    name "Gate Drive Enable Bus"
+    description "Six-channel PWM gate-drive signals from the gate driver IC to the MOSFET bridge; disabled by hardware OCP or ASC command"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype GateDriveData
+    safetylevel ASIL-D
+
+  def signal OverCurrentTrip
+    name "Hardware Over-Current Trip"
+    description "Hardware comparator flag asserted when any phase current exceeds the OCP threshold; latched until cleared by a safe-state reset"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype MotorHealthData
+    safetylevel ASIL-D
+
+  def operation ActiveShortCircuit
+    name "Active Short-Circuit Engagement"
+    description "Command to the power stage to simultaneously close all lower (or upper) switches, short-circuiting the motor phase terminals and limiting back-EMF braking torque"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype ASCCommandData
+    safetylevel ASIL-D

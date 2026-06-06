@@ -1,0 +1,143 @@
+use block MechanicalAssist
+use requirementset Mech_HardwareReqs
+
+hdef block Mech_GearAssembly
+  name """EPS Gear Assembly (Worm-Gear / Belt + Ball-Screw)"""
+  description """
+    The physical gear assembly that forms the torque-multiplication and
+    transmission stage of the EPS mechanical assist subsystem. In column-assist
+    variants this is a single-start involute-helicoid worm-gear set (worm shaft
+    driven by assist motor, worm wheel keyed to steering column) achieving a 20:1
+    ratio. In rack-assist variants a toothed belt drives a recirculating ball-screw
+    nut to produce rack force, also at approximately 20:1 equivalent column torque
+    ratio. Both variants are designed to be back-drivable from the output (column /
+    rack) side without motor assistance. The assembly includes the housing, bearings,
+    lubricant fill, seals, and motor-shaft coupling insert.
+  """
+  designrationale """
+    Worm geometry: single-start, module 2.0, 20 worm-wheel teeth, lead angle 11.3 deg
+    at pitch diameter 40 mm — comfortably above the 7.5 deg friction cone for
+    bronze-on-steel at mu=0.13 lubricated. Axial pre-load via angular-contact bearing
+    pair controls worm shaft end-float to < 0.02 mm, preventing rattle. Adjustable
+    shim under worm-wheel bearing carrier sets backlash 1.5–4.0 arcmin EOL.
+    Housing: cast AlSi9Cu3 (die-cast), ribbed for stiffness, with integrated grease
+    channel. For ball-screw variant: 32 mm diameter, 8 mm lead, 4-start (equivalent
+    20:1 via belt reduction 2.5:1 + screw pitch) — low friction, back-drivable by
+    design due to high screw efficiency (~95% forward, ~90% back).
+  """
+  owner "Mechanical Design Team"
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "worm-gear", "ball-screw", "gear-assembly", "back-drivable", "mechanical", "HWE.2"
+  decomposedfrom ref block MechanicalAssist
+
+  def characteristic GearModuleOrLead
+    name """Worm Module / Ball-Screw Lead"""
+    description """
+      Worm-gear variant: tooth module m = 2.0 mm (defines tooth size and contact
+      ratio). Ball-screw variant: screw lead p = 8.0 mm per revolution.
+      Both parameters set the ratio and mechanical advantage.
+    """
+    chartype critical
+    unit """mm"""
+    nominalvalue """2.0"""
+    upperlimit """2.02"""
+    lowerlimit """1.98"""
+    tolerance """0.01"""
+    controlmethod """Gear measurement machine (worm) or thread pitch gauge (ball-screw)"""
+    measuringequipment """Gear measurement machine / calibrated pitch gauge"""
+    samplingplan """AQL level II per ISO 2859-1"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MECH-GEAR-001"""
+
+  def characteristic WormLeadAngle
+    name """Worm Helix / Lead Angle"""
+    description """
+      Lead angle of the worm at the pitch diameter. Must be >= 8.0 deg to guarantee
+      back-drivability (above friction cone) across all temperature and wear states.
+      Nominal 11.3 deg for the 40 mm pitch-diameter / 8 mm lead geometry.
+    """
+    chartype critical
+    unit """deg"""
+    nominalvalue """11.3"""
+    upperlimit """12.0"""
+    lowerlimit """8.0"""
+    tolerance """0.3"""
+    controlmethod """CMM measurement of helix angle on finished worm shaft"""
+    measuringequipment """Coordinate measuring machine with rotary table"""
+    samplingplan """5 samples per batch + 100% type validation"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MECH-GEAR-002"""
+
+  def characteristic ComponentBackdriveEfficiency
+    name """Component Back-Drive Efficiency (Gear Assembly)"""
+    description """
+      Mechanical efficiency measured at the assembled gear component level in the
+      back-drive direction (column driving motor shaft). Minimum 42% provides
+      margin above the 40% subsystem minimum after drivetrain losses.
+    """
+    chartype critical
+    unit """percent"""
+    nominalvalue """58.0"""
+    upperlimit """75.0"""
+    lowerlimit """42.0"""
+    tolerance """4.0"""
+    controlmethod """Component rig: column torque input vs output shaft torque measurement"""
+    measuringequipment """Dual calibrated torque transducer + angle encoder"""
+    samplingplan """Type test + sample per batch"""
+    inspectionfrequency """Design validation + per production batch"""
+    documentreference """EPS-MECH-GEAR-003"""
+
+  def characteristic ComponentBacklash
+    name """Gear Assembly Backlash at Output"""
+    description """
+      Rotational backlash at the output shaft (column coupling) with input shaft
+      locked. Assembly-adjusted to 1.5–4.0 arcmin by shimming. Contributes to
+      subsystem backlash budget.
+    """
+    chartype critical
+    unit """arcmin"""
+    nominalvalue """2.5"""
+    upperlimit """4.0"""
+    lowerlimit """1.5"""
+    tolerance """0.5"""
+    controlmethod """Rotary encoder measurement at output with input shaft locked"""
+    measuringequipment """Rotary encoder fixture"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MECH-GEAR-004"""
+
+  def characteristic BearingAxialPreload
+    name """Worm Shaft Bearing Axial Pre-Load"""
+    description """
+      Angular-contact bearing pair pre-load on the worm shaft. Controls axial end-
+      float (target < 0.02 mm) to eliminate axial rattle and maintain constant mesh
+      geometry. Set by shim selection at assembly.
+    """
+    chartype significant
+    unit """N"""
+    nominalvalue """120.0"""
+    upperlimit """180.0"""
+    lowerlimit """80.0"""
+    tolerance """20.0"""
+    controlmethod """Pre-load measured via torque-drag method during bearing assembly"""
+    measuringequipment """Torque wrench + calculation per bearing manufacturer data"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MECH-GEAR-005"""
+
+  def characteristic HousingMass
+    name """Gear Housing Assembly Mass"""
+    description """Mass of complete gear housing assembly including bearings, seals, and lubricant fill"""
+    chartype significant
+    unit """kg"""
+    nominalvalue """1.6"""
+    upperlimit """2.0"""
+    lowerlimit """1.2"""
+    tolerance """0.2"""
+    controlmethod """Calibrated scale measurement of complete assembly"""
+    measuringequipment """Calibrated weighing scale"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MECH-GEAR-006"""

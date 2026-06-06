@@ -1,0 +1,66 @@
+use block TorqueAngleSensor
+use interfaceset TorqueAngleSensorInterfaces
+
+hdef block TAS_SensorElement
+  name """TAS Dual Sensing Element (Hardware)"""
+  description """
+    Hardware sensing element of the TorqueAngleSensor subsystem. Contains two
+    physically and electrically independent sensing channels mounted in a single
+    housing on the steering column torsion bar:
+
+    Channel A: magnetostrictive/Hall-effect principle. A permanent magnet ring
+    attached to the input shaft and a Hall-array stator on the output shaft measure
+    torsion-bar twist angle; a lookup table in the ASIC converts twist to torque.
+    A separate multi-pole inductive resolver ring on the same channel provides
+    absolute column angle from 0 to +/-780 degrees.
+
+    Channel B: inductive Wheatstone-bridge principle. A variable-reluctance coil
+    assembly on the output shaft detects torsion via differential reluctance change;
+    a second inductive resolver ring provides absolute angle independently.
+
+    Both channel ASICs transmit 32-bit SPI frames (torque, angle, status, CRC-8)
+    to the signal-processing element on independent SPI buses. Each ASIC has its
+    own 5 V linear regulator with power-good monitoring. The housing achieves IP6K9K.
+  """
+  owner """Sensing Hardware Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "hardware", "TAS", "Hall", "inductive", "magnetostrictive", "dual-channel", "SPI", "ASIL-D"
+  provides ref signal TAS_RawTorqueChA
+  provides ref signal TAS_RawTorqueChB
+  provides ref signal TAS_RawAngleChA
+  provides ref signal TAS_RawAngleChB
+  provides ref signal TAS_SPIDataChA
+  provides ref signal TAS_SPIDataChB
+  decomposedfrom ref block TorqueAngleSensor
+
+  def characteristic TorqueResolution
+    name """Torque Measurement Resolution"""
+    description """Minimum resolvable torque step on each channel at room temperature"""
+    chartype critical
+    unit """mNm"""
+    nominalvalue """10.0"""
+    upperlimit """20.0"""
+    lowerlimit """1.0"""
+    tolerance """2.0"""
+    controlmethod """Apply incremental torque steps on calibration rig; record minimum step reliably detected by DAQ"""
+    measuringequipment """Calibrated torque actuator + 16-bit DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-TAS-HW-001"""
+
+  def characteristic AngleResolution
+    name """Steering Angle Resolution"""
+    description """Minimum resolvable angle increment on each channel over the full multi-turn range"""
+    chartype critical
+    unit """deg"""
+    nominalvalue """0.05"""
+    upperlimit """0.10"""
+    lowerlimit """0.01"""
+    tolerance """0.01"""
+    controlmethod """Step angle rig: apply 0.05 degree increments; verify output increments monotonically"""
+    measuringequipment """Precision angle stage + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-TAS-HW-002"""

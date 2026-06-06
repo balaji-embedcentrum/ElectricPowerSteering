@@ -1,0 +1,40 @@
+hdef jotx ArchitectureDecisions
+
+  title "EPS Architecture Decision Record"
+  icon "🧭"
+  type root
+
+  def heading h_title
+    text "Architecture Decision Record (ADR)"
+    level 1
+
+  def paragraph p_intro
+    text """Key architecture and safety-concept decisions for the EPS, with rationale. These decisions shape the structured model in this repository."""
+
+  def heading h_adr1
+    text "ADR-1: Assist removal is the safe state"
+    level 2
+
+  def paragraph p_adr1
+    text """Because the steering column stays mechanically connected, the safe reaction to any fault is to REMOVE assist (de-energize the motor, engage active short-circuit / freewheel), not to keep assisting. This makes loss of assist tolerable (manual steering) and self-steering the dominant hazard. See [EPSSafetyGoals.sgl](../05_FUSA_FunctionalSafety/EPSSafetyGoals.sgl)."""
+
+  def heading h_adr2
+    text "ADR-2: E-Gas 3-level monitoring for ASIL-D"
+    level 2
+
+  def paragraph p_adr2
+    text """A monitored single-channel architecture (L1 assist control, L2 independent torque monitor, L3 hardware watchdog + safe-state path) achieves ASIL-D integrity without full hardware channel duplication. Realized by AssistTorqueControl, AssistTorqueMonitor, FaultManagement, and SafeStateTransition in [EPSSystemFunctions.fun](EPSSystemFunctions.fun)."""
+
+  def heading h_adr3
+    text "ADR-3: Dual-redundant torque/angle sensing"
+    level 2
+
+  def paragraph p_adr3
+    text """The driver torque/angle signal is ASIL-D and single-point-failure sensitive, so it uses two independent channels with cross-comparison plausibility. See the TorqueAngleSensor subsystem."""
+
+  def heading h_adr4
+    text "ADR-4: Column- and rack-assist from one product line"
+    level 2
+
+  def paragraph p_adr4
+    text """Topology (C-EPS vs R-EPS), motor type, assist class, and supply voltage are managed as features in [EPSFeatures.fml](../01_PLE_ProductLine/EPSFeatures.fml) so Standard/Premium/Commercial variants reuse one architecture."""

@@ -1,0 +1,70 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block SteeringMotor
+use block Motor_PMSM
+use block Motor_PowerStage
+
+hdef requirementset SteeringMotorRequirements
+  name "Steering Motor Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the PMSM assist motor and three-phase
+    power stage, refining the EPS system requirements per ASPICE SYS.3 /
+    ISO 26262 Part 4. Allocated to the SteeringMotor block. Further refined
+    by HWE.1 hardware requirements for Motor_PMSM and Motor_PowerStage.
+    """
+  owner "Power Electronics Team"
+  safetylevel ASIL-D
+  level subsystem
+  tags "motor", "subsystem-requirements", "PMSM", "power-stage", "ASIL-D"
+
+  def requirement MOT_REQ_001
+    name "Deliver Rated Assist Torque"
+    description "The SteeringMotor subsystem SHALL produce a continuous assist torque of at least 8 Nm at the motor shaft across the operating temperature range (-40 degC to +105 degC), with a peak torque of at least 15 Nm for transient maneuvers (duration <= 5 s)."
+    rationale "Refines the system assist torque requirement at the motor subsystem level; ensures adequate feel across full thermal envelope."
+    verificationcriteria "Motor test rig confirms continuous and peak torque at temperature extremes."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function AssistTorqueControl
+    allocatedto ref block SteeringMotor
+
+  def requirement MOT_REQ_002
+    name "Hardware Over-Current Protection"
+    description "The SteeringMotor subsystem SHALL detect phase over-current above 85 A (peak) via hardware comparator and disable all gate drives within 100 us, independent of motor control software."
+    rationale "Refines SYS_REQ_011; the hardware OCP path provides the ASIL-D protection layer independent of the software-managed current loop."
+    verificationcriteria "Over-current injection test confirms gate disable within 100 us with no software intervention."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_011
+    implements ref function OverCurrentProtection
+    allocatedto ref block SteeringMotor
+
+  def requirement MOT_REQ_003
+    name "Active Short-Circuit Safe State"
+    description "The Motor_PowerStage SHALL implement an active short-circuit (ASC) safe state that short-circuits all lower (or all upper) phase terminals simultaneously on a safe-state command, limiting the back-EMF braking torque and allowing manual steering."
+    rationale "Refines the safe-state requirement for the power stage; ASC is the preferred safe state for a PMSM at speed because it bounds the braking torque below the FTTI threshold."
+    verificationcriteria "Fault injection confirms ASC engagement within 500 us of safe-state command; braking torque measured < 1 Nm at rated speed."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function SafeStateTransition
+    allocatedto ref block Motor_PowerStage
+
+  def requirement MOT_REQ_004
+    name "Actual Torque Signal Provision"
+    description "The SteeringMotor subsystem SHALL derive an estimated actual assist torque signal (AssistTorqueActual) from measured phase currents and rotor position, available within one PWM period (62.5 us) for the independent torque monitor."
+    rationale "Refines SYS_REQ_005; the actual-torque feedback is the input to the independent level-2 monitor and must be available with minimal latency."
+    verificationcriteria "Oscilloscope capture confirms torque estimate update latency <= one PWM period under all load conditions."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function AssistTorqueMonitor
+    allocatedto ref block SteeringMotor

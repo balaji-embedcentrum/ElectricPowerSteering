@@ -1,0 +1,89 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block PowerSupply
+
+hdef requirementset PowerSupplyRequirements
+  name "Power Supply Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the Power Supply, refining the EPS system
+    supply-voltage protection requirement (SYS_REQ_013) and allocated to the
+    PowerSupply block. These requirements are further refined by the HWE.1
+    hardware requirements allocated to PSU_Regulator.
+    """
+  owner "Power Electronics Team"
+  safetylevel ASIL-C
+  level subsystem
+  tags "PSU", "power-supply", "subsystem-requirements", "LV124"
+
+  def requirement PSU_REQ_001
+    name "Supply Voltage Monitoring and Safe-State Entry"
+    description """
+      The PowerSupply subsystem SHALL continuously monitor the regulated output
+      voltage and SHALL assert a safe-state request to the Motor Control Unit
+      within 50 ms whenever the supply voltage falls outside the LV 124
+      operating window (under-voltage < 9 V or over-voltage > 16 V on the
+      12V rail; equivalent thresholds for the 48V variant).
+    """
+    rationale "Refines SYS_REQ_013 to the subsystem level; ensures safe EPS shutdown on abnormal supply."
+    verificationcriteria "Supply sweep test: inject UV and OV conditions, confirm safe-state request asserted within 50 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-C
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function OverVoltageProtection
+    allocatedto ref block PowerSupply
+
+  def requirement PSU_REQ_002
+    name "LV 124 Load-Dump Protection"
+    description """
+      The PowerSupply subsystem SHALL withstand and clamp LV 124 Class-C
+      load-dump transients (peak 87V, duration up to 400 ms) without damage to
+      any internal component and SHALL restore regulated output within 50 ms of
+      transient end, per DIN EN ISO 16750-2.
+    """
+    rationale "Protects EPS electronics from vehicle-level transients; refines SYS_REQ_013 and regulatory compliance."
+    verificationcriteria "LV 124 Class-C pulse injection per ISO 16750-2; verify no damage and output restoration within 50 ms."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-C
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerSupply
+
+  def requirement PSU_REQ_003
+    name "Reverse-Polarity Protection"
+    description """
+      The PowerSupply subsystem SHALL tolerate a reverse-polarity condition of
+      -14 V for up to 60 seconds (LV 124 test condition) without permanent
+      damage or latent failure of any component; no functional degradation SHALL
+      occur after polarity is restored.
+    """
+    rationale "Protects against incorrect battery connection during service; LV 124 hardware robustness requirement."
+    verificationcriteria "Apply -14V for 60 s; verify no damage and full functional recovery per LV 124 reverse-polarity test."
+    reqtype hardware
+    status approved
+    safetylevel QM
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerSupply
+
+  def requirement PSU_REQ_004
+    name "Power-Good Status Output"
+    description """
+      The PowerSupply subsystem SHALL assert the power-good signal only when ALL
+      regulated output rails (5V logic, 3.3V I/O, 12V gate-drive) are within
+      regulation. The power-good signal SHALL deassert within 1 ms of any rail
+      going out of regulation, enabling the MCU to inhibit assist enable.
+    """
+    rationale "Provides the MCU with a reliable supply-health indicator to gate assist enable at startup and during operation."
+    verificationcriteria "Inject rail faults one at a time; verify power-good deasserts within 1 ms and MCU gates assist."
+    reqtype functional
+    status approved
+    safetylevel ASIL-C
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerSupply

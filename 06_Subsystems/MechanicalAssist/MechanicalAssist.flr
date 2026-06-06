@@ -1,0 +1,97 @@
+use functionset EPSSystemFunctions
+use requirementset MechanicalAssistRequirements
+use failureset EPSSystemFailures
+use block MechanicalAssist
+use testset EPSSystemTests
+
+hdef failureset MechanicalAssistFailures
+  name "Mechanical Assist Subsystem FMEA"
+  description """
+    Failure Mode and Effects Analysis for the EPS mechanical assist mechanism
+    (worm-gear / belt + ball-screw). Covers gear seizure (jam), coupling failure,
+    and progressive gear wear, and their propagation to system-level steering-lock
+    and loss-of-assist failure effects.
+  """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level subsystem
+  timingreference ms
+  occursin ref block MechanicalAssist
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "mechanical", "gear", "ASIL-D"
+
+  def failuremode FM_MECH_GearJam
+    name "Gear Jam / Seizure"
+    description """
+      The worm-gear or ball-screw mechanism seizes due to lubricant starvation,
+      debris ingestion, bearing failure, or excessive thermal expansion, preventing
+      the steering column from rotating freely in either direction.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-8
+    severity 10
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 100
+    effects ref failuremode FM_SYS_SteeringLock within 10
+    detectedby ref function FaultManagement within 20
+    mitigatedby ref function SafeStateTransition within 80
+    testedby ref testcase TC_SYS_007
+    derivedfrom ref requirement MECH_REQ_002
+    allocatedto ref block MechanicalAssist
+
+  def failuremode FM_MECH_CouplingFail
+    name "Motor-to-Gear Coupling Failure"
+    description """
+      The coupling between the assist motor output shaft and the worm / ball-screw
+      input shaft fractures or disengages (key shear, spline strip, or press-fit
+      slip), resulting in complete loss of mechanical torque transmission from motor
+      to steering column / rack.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-9
+    severity 7
+    occurrence 1
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-C
+    faultdetectiontime 50
+    faulttolerancetime 200
+    propagationdelay 20
+    recoverytime 100
+    effects ref failuremode FM_SYS_LossOfAssist within 20
+    detectedby ref function FaultManagement within 50
+    mitigatedby ref function SafeStateTransition within 100
+    testedby ref testcase TC_SYS_007
+    derivedfrom ref requirement MECH_REQ_004
+    allocatedto ref block MechanicalAssist
+
+  def failuremode FM_MECH_GearWear
+    name "Progressive Gear Wear / Backlash Degradation"
+    description """
+      Gradual abrasive or pitting wear of worm / worm-wheel or ball-screw surfaces
+      increases gear backlash beyond the service limit, degrading on-centre torque
+      feel, increasing torque dead-band visible to the assist control law, and
+      potentially increasing back-drive friction toward the back-drivability limit.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-7
+    severity 5
+    occurrence 3
+    detectability 6
+    actionpriority medium
+    safetylevel ASIL-B
+    faultdetectiontime 100
+    faulttolerancetime 10000
+    propagationdelay 50
+    recoverytime 100
+    detectedby ref function FaultManagement within 100
+    mitigatedby ref function SafeStateTransition within 200
+    testedby ref testcase TC_SYS_007
+    derivedfrom ref requirement MECH_REQ_003
+    allocatedto ref block MechanicalAssist

@@ -1,0 +1,55 @@
+use configset EPSFeatures_Config
+
+hdef interfaceset MotorControlUnitInterfaces
+  name "Motor Control Unit Internal Interfaces"
+  description """
+    Interfaces internal to the steering ECU: signals exchanged between the control
+    software and the control board hardware (gate commands, ADC streams, watchdog
+    handshake) and the ECU self-test/health operations.
+    """
+  owner "Steering ECU Team"
+  tags "MCU", "internal-interfaces"
+  safetylevel ASIL-D
+  allocatedto ref block MotorControlUnit
+
+  def datatype MCUHealthData
+    name "MCU Health Data"
+    description "Composite: CPU load, task timing, watchdog status, ADC health, temperature"
+    level subsystem
+
+  def datatype GateCommandData
+    name "Gate Command Data"
+    description "Six-channel gate command with dead-time and enable mask"
+    level subsystem
+
+  def operation MCUSelfTest
+    name "ECU Self-Test"
+    description "Power-on and runtime self-test of CPU, memory, ADC, and safety path"
+    owner "Steering ECU Team"
+    level subsystem
+    requires ref datatype MCUHealthData
+    safetylevel ASIL-D
+
+  def operation WatchdogHandshake
+    name "Watchdog Question/Answer Handshake"
+    description "Windowed watchdog challenge/response between control software and watchdog hardware"
+    owner "Steering ECU Team"
+    level subsystem
+    requires ref datatype MCUHealthData
+    safetylevel ASIL-D
+
+  def signal GateCommand
+    name "Gate Command"
+    description "Internal six-channel gate command from control software to the gate-drive stage"
+    owner "Steering ECU Team"
+    level subsystem
+    requires ref datatype GateCommandData
+    safetylevel ASIL-D
+
+  def signal MCUHealth
+    name "MCU Health Status"
+    description "Aggregated ECU health for fault management"
+    owner "Steering ECU Team"
+    level subsystem
+    requires ref datatype MCUHealthData
+    safetylevel ASIL-D

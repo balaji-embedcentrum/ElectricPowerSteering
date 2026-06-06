@@ -1,0 +1,51 @@
+use failureset EPSSystemFailures
+use failureset MotorControlUnitFailures
+use failureset TorqueAngleSensorFailures
+use failureset SensorsFailures
+use failureset SteeringMotorFailures
+
+hdef faulttree SelfSteeringFTA
+  name "Self-Steering Fault Tree"
+  description """
+    Fault tree for the top event 'Unintended Steering Assist' (self-steering), the
+    dominant ASIL-D hazard. Decomposes control, sensor, and motor-drive fault paths and
+    identifies minimal cut sets. Sensor and monitor paths use AND gates to reflect the
+    redundancy/monitoring that must both fail for the hazard to manifest.
+    """
+  owner "Safety Analysis Team"
+  safetylevel ASIL-D
+  tags "FTA", "self-steering", "ASIL-D", "minimal-cut-sets"
+  topevent ref failuremode FM_SYS_SelfSteering
+
+  def gate TopOR
+    name "Unintended Assist Torque"
+    description "Any of the fault paths can produce unintended assist torque"
+    gatetype or
+    input ref gate ControlFaultPath
+    input ref gate SensorFaultPath
+    input ref gate MotorFaultPath
+    output ref failuremode FM_SYS_SelfSteering
+
+  def gate ControlFaultPath
+    name "Control Fault Path"
+    description "Control software produces erroneous torque AND the monitor fails to catch it"
+    gatetype and
+    input ref failuremode FM_MCU_TorqueRunaway
+    input ref failuremode FM_MCU_WatchdogTimeout
+    output ref gate TopOR
+
+  def gate SensorFaultPath
+    name "Sensor Fault Path"
+    description "Torque/angle sensing corrupted AND plausibility check defeated"
+    gatetype and
+    input ref failuremode FM_TAS_ChannelMismatch
+    input ref failuremode FM_TAS_OffsetDrift
+    output ref gate TopOR
+
+  def gate MotorFaultPath
+    name "Motor Drive Fault Path"
+    description "Power-stage fault drives uncommanded torque"
+    gatetype or
+    input ref failuremode FM_MOT_PhaseShort
+    input ref failuremode FM_SENS_CurrentSensorOffset
+    output ref gate TopOR

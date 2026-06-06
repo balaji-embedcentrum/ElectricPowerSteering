@@ -1,0 +1,22 @@
+use block MotorControlUnit
+use functionset MCU_ControlFunctions
+use functionset EPSSystemFunctions
+
+hdef block MCU_ControlSoftware
+  name """Steering ECU Control Software"""
+  description """
+    The control-software element of the steering ECU. Contains the assist application
+    (level-1), the independent torque-envelope monitor (level-2) in a protected
+    partition, the FOC current/SVPWM units, and fault management with watchdog
+    servicing. Developed to ASIL-D with freedom-from-interference between partitions.
+  """
+  owner """ECU Software Team"""
+  level module
+  safetylevel ASIL-D
+  blocktype component
+  tags "software", "MCU", "ASIL-D", "AUTOSAR"
+  decomposedfrom ref block MotorControlUnit
+  implements ref function CurrentControlLoop
+  implements ref function SVPWMModulator
+  implements ref function TorqueEnvelopeMonitor
+  implements ref function FaultDebouncer

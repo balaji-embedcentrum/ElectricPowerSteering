@@ -1,0 +1,243 @@
+use functionset EPSSystemFunctions
+use safetygoalset EPSSafetyGoals
+use requirementset OEMRequirements
+use requirementset RegulatoryRequirements
+
+hdef requirementset EPSSystemRequirements
+  name "Electric Power Steering System Requirements"
+  description """
+    System-level (SYS.2) requirements for the EPS. Each requirement refines one or
+    more OEM/regulatory stakeholder requirements, is implemented by one or more
+    system functions, and — where safety-relevant — meets a safety goal. Subsystem
+    SW/HW requirements refine these in turn.
+    """
+  owner "System Engineering Team"
+  safetylevel ASIL-D
+  tags "EPS", "system-requirements", "SYS.2", "ISO-26262"
+
+  def requirement SYS_REQ_001
+    name "Provide Steering Assist Torque"
+    description "The EPS SHALL provide electric assist torque to the steering column/rack proportional to driver torque demand across 0 km/h to maximum vehicle speed."
+    rationale "Core function refining the OEM electric-assist requirement."
+    verificationcriteria "Steering rig and vehicle test confirm assist delivery across the speed range."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_001
+    implements ref function AssistTorqueControl
+
+  def requirement SYS_REQ_002
+    name "Speed-Adaptive Assist Curve"
+    description "The EPS SHALL scale assist gain as a function of vehicle speed per the OEM steering-feel map, with high assist at parking speed and reduced assist above 100 km/h."
+    rationale "Refines the OEM speed-dependent steering-feel requirement."
+    verificationcriteria "Measured assist gain matches the OEM feel map within tolerance at 0/50/100/150 km/h."
+    reqtype functional
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_002
+    implements ref function SpeedAdaptiveAssist
+
+  def requirement SYS_REQ_003
+    name "Assist Torque Accuracy"
+    description "The EPS SHALL deliver assist torque within +/-5% of the commanded value under steady-state conditions."
+    rationale "Refines the OEM steering performance requirement; supports torque-accuracy safety goal."
+    verificationcriteria "Steering rig comparison of commanded vs measured torque at 25/50/100% of rated."
+    reqtype functional
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_005
+    implements ref function FieldOrientedControl
+
+  def requirement SYS_REQ_004
+    name "Assist Control Bandwidth"
+    description "The EPS SHALL achieve an assist torque control bandwidth of at least 8 Hz to support evasive maneuvers and ADAS actuation."
+    rationale "Refines OEM dynamic performance and ADAS interface requirements."
+    verificationcriteria "Frequency-response test shows >= 8 Hz closed-loop bandwidth."
+    reqtype nonfunctional
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_005
+    implements ref function FieldOrientedControl
+
+  def requirement SYS_REQ_005
+    name "Prevent Unintended Assist Torque"
+    description "The EPS SHALL prevent unintended assist torque exceeding 1 Nm at the column under any single fault, and SHALL reach the safe state within the FTTI."
+    rationale "Refines the OEM no-self-steering requirement; primary ASIL-D safety requirement."
+    verificationcriteria "Fault injection confirms unintended torque < 1 Nm and safe state within 50 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_004
+    implements ref function AssistTorqueMonitor
+    meets ref safetygoal SG01_PreventSelfSteering
+
+  def requirement SYS_REQ_006
+    name "Safe State Transition Time"
+    description "The EPS SHALL transition to the safe state (assist removed, manual steering retained) within 50 ms of detecting a safety-relevant fault."
+    rationale "Refines OEM fail-operational requirement; derived from SG-01 FTTI."
+    verificationcriteria "Fault injection: time from detection to motor de-energized <= 50 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_003
+    implements ref function SafeStateTransition
+    meets ref safetygoal SG01_PreventSelfSteering
+    meets ref safetygoal SG02_MaintainManualSteering
+
+  def requirement SYS_REQ_007
+    name "Retain Manual Steering"
+    description "Upon assist removal, the EPS SHALL keep the steering column mechanically connected so the driver retains full manual steering control."
+    rationale "Refines the OEM fail-operational manual-steering requirement."
+    verificationcriteria "Mechanical verification of steering continuity with motor de-energized / freewheeling."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_003
+    implements ref function SafeStateTransition
+    meets ref safetygoal SG02_MaintainManualSteering
+
+  def requirement SYS_REQ_008
+    name "Prevent Reversed Assist"
+    description "The EPS SHALL ensure assist torque is applied only in the driver-intended direction and SHALL detect and inhibit reversed assist within the FTTI."
+    rationale "Refines OEM no-self-steering; addresses reversed-direction hazard."
+    verificationcriteria "Fault injection of inverted control confirms detection and inhibition within 50 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_004
+    implements ref function AssistTorqueMonitor
+    meets ref safetygoal SG03_PreventReversedAssist
+
+  def requirement SYS_REQ_009
+    name "Limit Maximum Assist Torque"
+    description "The EPS SHALL limit assist torque to the variant maximum and SHALL detect and inhibit excessive assist within the FTTI."
+    rationale "Refines OEM no-self-steering; addresses excessive-assist hazard."
+    verificationcriteria "Fault injection of over-assist confirms torque limiting and inhibition within 50 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_004
+    implements ref function AssistTorqueMonitor
+    meets ref safetygoal SG04_LimitAssistTorque
+
+  def requirement SYS_REQ_010
+    name "Redundant Torque/Angle Sensing"
+    description "The EPS SHALL use dual-redundant torque/angle sensing with cross-channel plausibility checking to detect sensor faults."
+    rationale "Refines OEM no-self-steering; sensor integrity for ASIL-D assist law."
+    verificationcriteria "Inject single-channel sensor faults; confirm detection and safe response."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_004
+    implements ref function TorqueSensorProcessing
+    meets ref safetygoal SG01_PreventSelfSteering
+
+  def requirement SYS_REQ_011
+    name "Motor Over-Current Protection"
+    description "The EPS SHALL detect motor phase over-current above the trip threshold and disable the power stage within 100 us."
+    rationale "Refines OEM safety compliance; protects power stage and bounds torque."
+    verificationcriteria "Over-current injection confirms shutdown within 100 us."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_012
+    implements ref function OverCurrentProtection
+    meets ref safetygoal SG04_LimitAssistTorque
+
+  def requirement SYS_REQ_012
+    name "Thermal Derating and Shutdown"
+    description "The EPS SHALL apply graduated assist derating above the derating temperature and shut down assist above the maximum motor/ECU temperature."
+    rationale "Refines OEM environmental/durability and safety requirements."
+    verificationcriteria "Thermal chamber test confirms derating onset and shutdown thresholds."
+    reqtype safety
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_009
+    implements ref function OverTemperatureProtection
+
+  def requirement SYS_REQ_013
+    name "Supply Voltage Protection"
+    description "The EPS SHALL monitor supply voltage and enter a safe state on out-of-range supply per LV 124."
+    rationale "Refines OEM environmental and electrical-safety regulatory requirements."
+    verificationcriteria "Supply sweep test confirms safe behavior at under/over-voltage limits."
+    reqtype safety
+    status approved
+    safetylevel ASIL-C
+    level system
+    refinedfrom ref requirement REG_REQ_006
+    implements ref function OverVoltageProtection
+
+  def requirement SYS_REQ_014
+    name "ADAS Steering Overlay Execution"
+    description "The EPS SHALL execute ADAS steering overlay requests within defined angle/torque authority and rate limits, and reject out-of-bounds requests."
+    rationale "Refines the OEM ADAS interface requirement."
+    verificationcriteria "Closed-loop test with valid and out-of-bounds ADAS requests confirms correct execution and rejection."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level system
+    refinedfrom ref requirement OEM_REQ_006
+    implements ref function ADASInterfaceControl
+    meets ref safetygoal SG04_LimitAssistTorque
+
+  def requirement SYS_REQ_015
+    name "Vehicle Network Communication"
+    description "The EPS SHALL communicate via CAN-FD per the OEM communication matrix, receiving vehicle speed and broadcasting status with defined cycle times."
+    rationale "Refines OEM network integration and regulatory EMC requirements."
+    verificationcriteria "Network conformance test against the OEM communication matrix and timing budget."
+    reqtype interface
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_007
+    implements ref function CommunicationManagement
+    when ref config c_CANInterface
+
+  def requirement SYS_REQ_016
+    name "UDS Diagnostics and Fault Memory"
+    description "The EPS SHALL provide UDS diagnostic services with non-volatile DTC storage, freeze frames, and service routines."
+    rationale "Refines the OEM diagnostics and serviceability requirement."
+    verificationcriteria "UDS session test covering DTC read/clear, freeze frames, and routine control."
+    reqtype functional
+    status approved
+    safetylevel QM
+    level system
+    refinedfrom ref requirement OEM_REQ_008
+    implements ref function DiagnosticManagement
+
+  def requirement SYS_REQ_017
+    name "Environmental Qualification"
+    description "The EPS SHALL meet automotive environmental requirements for temperature (-40 to +85 degC ambient), vibration (ISO 16750-3), ingress (IP6K9K), and EMC (CISPR 25 Class 5)."
+    rationale "Refines OEM environmental/durability and EMC regulatory requirements."
+    verificationcriteria "Qualification test campaign per ISO 16750, IEC 60529, CISPR 25."
+    reqtype compliance
+    status approved
+    safetylevel QM
+    level system
+    refinedfrom ref requirement OEM_REQ_009
+    refinedfrom ref requirement REG_REQ_004
+
+  def requirement SYS_REQ_018
+    name "Secure Boot and Update"
+    description "The EPS ECU SHALL execute only authenticated firmware (secure boot) and SHALL accept only cryptographically signed software updates with rollback prevention."
+    rationale "Refines the OEM cybersecurity and ISO 21434 regulatory requirements."
+    verificationcriteria "Cybersecurity test of secure boot chain and signed-update acceptance/rejection."
+    reqtype functional
+    status approved
+    safetylevel ASIL-B
+    level system
+    refinedfrom ref requirement OEM_REQ_011
+    refinedfrom ref requirement REG_REQ_005
+    when ref config c_SecureBoot

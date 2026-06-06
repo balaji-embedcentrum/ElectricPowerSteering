@@ -1,0 +1,126 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block MechanicalAssist
+
+hdef requirementset MechanicalAssistRequirements
+  name "Mechanical Assist Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the EPS mechanical assist mechanism (worm-gear /
+    belt + ball-screw). These requirements refine system-level EPS requirements and
+    are allocated to the MechanicalAssist block. They emphasise torque transmission
+    fidelity, back-drivability for the manual-steering safe state, backlash limits,
+    and structural/durability requirements. Further refined by HWE.1 hardware
+    requirements allocated to Mech_GearAssembly.
+  """
+  owner "Mechanical Design Team"
+  safetylevel ASIL-D
+  level subsystem
+  tags "mechanical", "gear", "back-drivable", "subsystem-requirements", "HWE"
+
+  def requirement MECH_REQ_001
+    name "Assist Torque Transmission"
+    description """
+      The mechanical assist mechanism SHALL transmit rated motor output torque to the
+      steering column / rack at the nominal gear ratio (20:1 +/-5%) to deliver the
+      specified maximum assist torque of 12 Nm at the column under all operating
+      temperatures (-40 degC to +85 degC ambient).
+    """
+    rationale """
+      Refines the system assist-delivery requirement at the mechanical subsystem level.
+      Gear ratio and efficiency bounds directly determine whether rated assist is
+      achievable within motor torque limits.
+    """
+    verificationcriteria """
+      Steering rig torque measurement at end-of-line and thermal extremes confirms
+      column output torque >= 12 Nm at rated motor input.
+    """
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    allocatedto ref block MechanicalAssist
+
+  def requirement MECH_REQ_002
+    name "Back-Drivability — Manual Steering Safe State"
+    description """
+      The mechanical assist mechanism SHALL be back-drivable from the steering
+      column side under all conditions (motor de-energised, freewheeling, or active
+      short-circuit engaged). Back-drive efficiency SHALL be >= 40 % so that the
+      additional manual steering effort due to the mechanism does not exceed 4 Nm
+      at the column across the operating temperature range (-40 degC to +85 degC)
+      and across the full mechanism life (>= 150 000 km equivalent wear).
+    """
+    rationale """
+      The EPS safe state is manual steering — assist is removed, not the mechanical
+      connection. If the gear mechanism locks or resists back-drive excessively the
+      driver loses adequate steering authority, violating SYS_REQ_007 and the
+      SG02_MaintainManualSteering safety goal. A back-drivable worm-gear (lead angle
+      above friction cone) or recirculating ball-screw ensures the column remains
+      freely moveable whenever motor torque is absent.
+    """
+    verificationcriteria """
+      1. Steering rig test with motor de-energised: column manual torque < 4 Nm at
+         lock-to-lock sweep, all temperature corners.
+      2. Wear simulation to 150 000 km equivalent: back-drive efficiency remains
+         >= 40 %.
+      3. Active short-circuit test: column torque < 4 Nm while ASC engaged.
+    """
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    allocatedto ref block MechanicalAssist
+
+  def requirement MECH_REQ_003
+    name "Gear Backlash Limit"
+    description """
+      The gear mechanism SHALL exhibit a rotational backlash at the steering column
+      of no more than 6 arcmin (new) and no more than 10 arcmin after 150 000 km
+      life. This limits torque dead-band, on-centre feel deviation, and audible
+      rattle transmitted to the steering wheel.
+    """
+    rationale """
+      Excessive backlash degrades steering feel, increases torque ripple visible to
+      the assist control law, and may produce audible rattle perceived as a quality
+      defect. The limit is aligned with OEM steering-feel acceptance criteria and
+      the torque accuracy budget in SYS_REQ_003.
+    """
+    verificationcriteria """
+      100% end-of-line: rotary encoder measurement of column dead-band with motor
+      shaft locked. Life validation: re-measure after accelerated wear cycle.
+    """
+    reqtype nonfunctional
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    allocatedto ref block MechanicalAssist
+
+  def requirement MECH_REQ_004
+    name "Structural Integrity and Fatigue Life"
+    description """
+      The gear mechanism housing, shafts, and gear teeth SHALL withstand the worst-case
+      combined loading (maximum motor torque 0.7 Nm x gear ratio, plus road-input
+      shock loads of up to 150 Nm at the column) with a fatigue safety factor >= 2.0
+      over a service life of >= 150 000 km / 15 years. No permanent deformation or
+      fracture shall occur under a single 200 Nm column shock load (kerb-strike event).
+    """
+    rationale """
+      Structural failure of the gear mechanism can result in FM_MECH_GearJam
+      (steering lock) or FM_MECH_CouplingFail (loss of mechanical continuity), both
+      of which are ASIL-D failure modes. Adequate safety factors are required to
+      prevent these under foreseeable abuse and fatigue loads.
+    """
+    verificationcriteria """
+      FEA stress analysis + physical rig endurance test to 150 000 km equivalent
+      duty cycle. Quasi-static shock test to 200 Nm column input with no permanent
+      deformation.
+    """
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    allocatedto ref block MechanicalAssist

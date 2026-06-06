@@ -1,0 +1,69 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block Sensors
+
+hdef requirementset SensorsRequirements
+  name "Sensors Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the motor Sensors subsystem, refining the
+    EPS system requirement SYS_REQ_003 (Assist Torque Accuracy) and allocated
+    to the Sensors block. These drive the SWE.1 software and HWE.1 hardware
+    requirement sets for the resolver, current-sensor, and signal-conditioning
+    elements.
+    """
+  owner "Sensing Team"
+  safetylevel ASIL-D
+  level subsystem
+  tags "sensors", "subsystem-requirements", "resolver", "current-sensor"
+
+  def requirement SENS_REQ_001
+    name "Rotor Position Accuracy"
+    description "The Sensors subsystem SHALL measure the motor electrical rotor angle with an absolute accuracy better than +/-1.0 deg (electrical) over the full operating temperature range (-40 degC to +125 degC)."
+    rationale "Park/Clarke transform accuracy directly limits FOC torque-ripple; +/-1 deg electrical contributes < 0.015 % torque error — well within SYS_REQ_003 budget."
+    verificationcriteria "Bench test: compare RDC output to precision encoder reference across temperature; maximum error < 1.0 deg electrical at all corners."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function MotorPositionSensing
+    allocatedto ref block Sensors
+
+  def requirement SENS_REQ_002
+    name "Phase Current Measurement Accuracy"
+    description "The Sensors subsystem SHALL measure each motor phase current with a gain error < +/-2 % and an offset error < +/-0.5 A over the full operating temperature range."
+    rationale "Current-loop bandwidth and torque accuracy (SYS_REQ_003) depend on accurate current feedback; a 2 % gain error contributes < 2 % torque error within the 5 % system budget."
+    verificationcriteria "Bench measurement: inject known DC currents (10/50/100 % of rated); record gain and offset error at -40/25/125 degC."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors
+
+  def requirement SENS_REQ_003
+    name "Sensor Fault Detection Latency"
+    description "The Sensors subsystem SHALL detect a resolver tracking fault or a current-sensor offset fault within 5 ms and assert the FaultStatus signal."
+    rationale "The FTTI budget for FM_SENS_ResolverFault and FM_SENS_CurrentSensorOffset is 50 ms; detection within 5 ms leaves adequate margin for FaultManagement and SafeStateTransition."
+    verificationcriteria "Fault injection: disconnect resolver excitation and inject static current offset; verify FaultStatus asserted within 5 ms on oscilloscope."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function MotorPositionSensing
+    allocatedto ref block Sensors
+
+  def requirement SENS_REQ_004
+    name "Motor Temperature Monitoring Range"
+    description "The Sensors subsystem SHALL monitor motor winding temperature over the range -40 degC to +180 degC with a resolution of <= 2 degC and report the value via the MotorTemperature signal."
+    rationale "OverTemperatureProtection derating begins at 130 degC (DeratingStartTemp) and shutdown at 160 degC (MaxMotorTemp); 2 degC resolution provides adequate margin for hysteresis."
+    verificationcriteria "Thermal chamber sweep: verify MotorTemperature signal tracks reference thermometer to within +/-2 degC across the full range."
+    reqtype functional
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors

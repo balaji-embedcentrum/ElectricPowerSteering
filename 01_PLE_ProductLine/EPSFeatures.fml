@@ -1,0 +1,204 @@
+use productline EPSProductLine
+
+hdef featureset EPSFeatures
+  name """Electric Power Steering Feature Model"""
+  description """
+    Hierarchical feature model for the EPS product line. Defines mandatory core
+    subsystems (torque/angle sensing, assist motor control, mechanical assist,
+    safety), the alternative assist topology and motor type, mandatory safety
+    protections, and optional comfort/diagnostics features. Supports variant
+    management for Standard, Premium, and Commercial-Vehicle configurations.
+  """
+  owner """Systems Engineering Team"""
+  tags "feature-model", "EPS", "steering", "variant-management"
+  listedfor ref productline EPSProductLine
+
+  def feature CoreSubsystems mandatory
+    name """Core EPS Subsystems"""
+    description """Mandatory subsystems required for every EPS variant"""
+
+    def feature TorqueAngleSensing mandatory
+      name """Torque and Angle Sensing"""
+      description """Dual-redundant driver torque and steering-column angle measurement for assist computation and plausibility checking"""
+      performs ref function TorqueSensorProcessing
+
+    def feature AssistMotorControl mandatory
+      name """Assist Motor Control"""
+      description """Closed-loop control of the electric assist motor delivering the commanded assist torque"""
+      performs ref function AssistTorqueControl
+
+      def feature MotorType mandatory
+        name """Motor Type Selection"""
+        description """Exactly one assist motor technology must be selected per variant"""
+        tags "motor-type"
+
+        def feature PMSMMotor alternative
+          name """PMSM Assist Motor"""
+          description """Permanent magnet synchronous motor with field-oriented control for smooth, low-ripple assist torque"""
+          tags "pmsm", "foc"
+
+        def feature BLDCMotor alternative
+          name """BLDC Assist Motor"""
+          description """Brushless DC motor with trapezoidal commutation for cost-optimized entry configurations"""
+          tags "bldc", "trapezoidal"
+
+      def feature FieldOrientedControl mandatory
+        name """Field-Oriented Control"""
+        description """Park/Clarke transform based current control for the PMSM assist motor"""
+
+      def feature SpeedAdaptiveAssist mandatory
+        name """Speed-Adaptive Assist"""
+        description """Assist gain curve scaled by vehicle speed — high assist at parking speed, reduced assist at highway speed"""
+
+      def feature ReturnToCenter optional
+        name """Active Return-to-Center"""
+        description """Closed-loop steering wheel return-to-center control after a turn, compensating for friction"""
+        tags "comfort", "rtc"
+
+      def feature ActiveDamping optional
+        name """Active Damping"""
+        description """Velocity-proportional damping torque to suppress steering oscillation and nibble"""
+        tags "comfort", "damping"
+
+    def feature MechanicalAssist mandatory
+      name """Mechanical Assist Mechanism"""
+      description """Gear mechanism transferring motor torque to the steering column or rack"""
+
+      def feature AssistTopology mandatory
+        name """Assist Topology Selection"""
+        description """Exactly one mechanical assist topology must be selected per variant"""
+        tags "topology"
+
+        def feature ColumnAssist alternative
+          name """Column-Assist EPS (C-EPS)"""
+          description """Assist motor and worm-gear reduction mounted on the steering column. Compact, cost-effective for smaller vehicles"""
+          tags "c-eps", "column"
+
+        def feature RackAssist alternative
+          name """Rack-Assist EPS (R-EPS)"""
+          description """Assist motor coupled to the steering rack via belt and ball-screw. Higher force capability for larger vehicles and commercial use"""
+          tags "r-eps", "rack", "ball-screw"
+
+    def feature SafetySystem mandatory
+      name """Safety System"""
+      description """ASIL-D functional safety providing fault detection, plausibility checks, and safe-state transitions"""
+
+      def feature SensorPlausibility mandatory
+        name """Sensor Plausibility Check"""
+        description """Cross-comparison of redundant torque/angle channels with deviation thresholds and debouncing"""
+        tags "plausibility", "cross-check", "redundant"
+
+      def feature TorqueMonitor mandatory
+        name """Assist Torque Monitor"""
+        description """Independent monitoring channel verifying actual assist torque against a safe envelope to prevent self-steering"""
+        tags "torque-monitor", "e-gas", "monitoring-concept"
+
+      def feature Watchdog mandatory
+        name """Hardware Watchdog"""
+        description """Windowed hardware watchdog with question/answer challenge, triggering safe state on software hang"""
+        tags "watchdog", "q-a", "fail-safe"
+
+      def feature SafeStateControl mandatory
+        name """Safe State Controller"""
+        description """Deterministic transition to manual steering by de-energizing the assist motor and engaging the active short-circuit / freewheel path"""
+        tags "safe-state", "manual-steering", "assist-cutoff"
+
+      def feature ECCMemory optional
+        name """ECC-Protected Safety Memory"""
+        description """Error-correcting RAM/ROM for safety-critical calibration, configuration, and fault records"""
+        tags "ecc", "memory-protection"
+
+  def feature PerformanceVariants mandatory
+    name """Performance Variants"""
+    description """Assist force class and supply selections defining product variants"""
+
+    def feature AssistForceClass mandatory
+      name """Assist Force Class"""
+      description """Peak assist force / torque class of the EPS unit"""
+
+      def feature ForceStandard alternative
+        name """Standard Assist Class"""
+        description """Up to 8 Nm column assist torque for compact and mid-size passenger cars"""
+
+      def feature ForcePremium alternative
+        name """Premium Assist Class"""
+        description """Up to 12 Nm assist with enhanced bandwidth for premium passenger cars"""
+
+      def feature ForceCommercial alternative
+        name """Commercial Assist Class"""
+        description """High-force rack assist up to 16 kN for light commercial vehicles and vans"""
+
+    def feature SupplyVoltage mandatory
+      name """Supply Voltage Selection"""
+      description """Vehicle electrical supply domain for the EPS ECU and motor"""
+
+      def feature Supply12V alternative
+        name """12V Supply"""
+        description """Conventional 12V vehicle supply for passenger cars"""
+
+      def feature Supply48V alternative
+        name """48V Supply"""
+        description """48V mild-hybrid supply enabling higher assist power and faster dynamics"""
+
+  def feature SafetyProtections mandatory
+    name """Safety Protection Mechanisms"""
+    description """Hardware and software safety mechanisms for ASIL-D compliance per ISO 26262"""
+
+    def feature OverCurrentProtection mandatory
+      name """Motor Over-Current Protection"""
+      description """Hardware over-current trip on the motor phase currents to protect the power stage and prevent excessive assist torque"""
+
+    def feature OverTemperatureProtection mandatory
+      name """Over-Temperature Protection"""
+      description """ECU and motor temperature monitoring with graduated assist derating and shutdown"""
+
+    def feature OverVoltageProtection mandatory
+      name """Supply Over/Under-Voltage Protection"""
+      description """Supply voltage monitoring with safe-state entry on out-of-range supply per LV 124"""
+
+    def feature LossOfAssistDetection mandatory
+      name """Loss-of-Assist Detection"""
+      description """Detection of assist loss (motor open phase, power-stage fault) with driver warning and graceful degradation to manual steering"""
+
+  def feature Diagnostics optional
+    name """Diagnostic Capabilities"""
+    description """Optional diagnostic and prognostic features for service and fleet management"""
+
+    def feature FaultLogging mandatory
+      name """Fault Logging"""
+      description """Non-volatile DTC storage per ISO 14229 (UDS) with freeze-frame capture"""
+
+    def feature LiveMonitoring optional
+      name """Live Monitoring"""
+      description """Real-time telemetry of driver torque, assist torque, motor current, and temperatures"""
+
+    def feature Prognostics optional
+      name """Prognostics"""
+      description """Predictive health monitoring of gear wear, bearing condition, and motor insulation trends"""
+
+  def feature CommInterfaces mandatory
+    name """Communication Features"""
+    description """Vehicle network communication interfaces for EPS integration"""
+
+    def feature CANInterface mandatory
+      name """CAN / CAN-FD Interface"""
+      description """High-speed CAN-FD for vehicle speed reception, status feedback, and UDS diagnostics per ISO 11898"""
+
+    def feature FlexRayInterface optional
+      name """FlexRay Interface"""
+      description """Deterministic FlexRay interface for chassis-domain integration on premium platforms"""
+
+  def feature Cybersecurity optional
+    name """Cybersecurity"""
+    description """ISO 21434 compliant cybersecurity mechanisms for secure boot and software update integrity"""
+    tags "cybersecurity", "iso-21434"
+
+    def feature SecureBoot mandatory
+      name """Secure Boot"""
+      description """Hardware-rooted secure boot ensuring only authenticated firmware runs on the EPS ECU"""
+      tags "secure-boot", "root-of-trust"
+
+    def feature SecureUpdate optional
+      name """Secure Software Update"""
+      description """Signed OTA/UDS update with rollback prevention per ISO 21434"""
+      tags "ota", "signed-firmware", "uds"

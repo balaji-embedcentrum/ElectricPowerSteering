@@ -1,0 +1,88 @@
+use block EPSSystem
+use block MCU_ControlBoard
+use block MCU_ControlSoftware
+use interfaceset EPSSystemInterfaces
+use interfaceset MotorControlUnitInterfaces
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+
+hdef block MotorControlUnit
+  name """Motor Control Unit (Steering ECU)"""
+  description """
+    The steering ECU: the electronic brain of the EPS. Hosts the assist control law,
+    field-oriented motor control, the independent assist-torque monitor, fault
+    management, and the safe-state transition. Decomposes into the control board
+    (hardware) and the control software.
+  """
+  designrationale """
+    Single microcontroller running the level-1 application with a separate level-2
+    monitoring partition and an external level-3 watchdog gives ASIL-D integrity
+    without full hardware channel duplication, per the E-Gas monitoring concept.
+  """
+  owner """Steering ECU Team"""
+  level subsystem
+  safetylevel ASIL-D
+  blocktype component
+  tags "ECU", "MCU", "controller", "ASIL-D", "E-Gas"
+  needs ref signal DriverTorque
+  needs ref signal SteeringAngleValidated
+  needs ref signal VehicleSpeed
+  needs ref signal RotorPosition
+  needs ref signal PhaseCurrentA
+  needs ref signal PhaseCurrentB
+  needs ref signal PhaseCurrentC
+  needs ref signal AssistTorqueActual
+  needs ref signal ADASRequest
+  needs ref signal ECUTemperature
+  needs ref signal FaultStatus
+  provides ref signal AssistTorqueCommand
+  provides ref signal PWMOutputs
+  provides ref signal EPSStatus
+  provides ref operation AssistControlOp
+  provides ref operation SafetyShutdown
+  provides ref operation ADASInterfaceOp
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block MCU_ControlBoard
+  decomposesto ref block MCU_ControlSoftware
+  implements ref function AssistTorqueControl
+  implements ref function FieldOrientedControl
+  implements ref function SpeedAdaptiveAssist
+  implements ref function AssistTorqueMonitor
+  implements ref function FaultManagement
+  implements ref function SafeStateTransition
+  implements ref function ADASInterfaceControl
+  implements ref function OverTemperatureProtection
+  enables ref feature AssistMotorControl
+  enables ref feature SafetySystem
+  derivedfrom ref requirement SYS_REQ_005
+  derivedfrom ref requirement SYS_REQ_006
+
+  def characteristic ControlCycleTime
+    name """Control Cycle Time"""
+    description """Period of the inner FOC current control loop"""
+    chartype critical
+    unit """us"""
+    nominalvalue """62.5"""
+    upperlimit """65.0"""
+    lowerlimit """60.0"""
+    tolerance """2.0"""
+    controlmethod """Timer/oscilloscope measurement of control task period"""
+    measuringequipment """Oscilloscope + debugger trace"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MCU-001"""
+
+  def characteristic MonitorReactionTime
+    name """Monitor Reaction Time"""
+    description """Time for the level-2 monitor to request safe state on torque violation"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """10.0"""
+    upperlimit """20.0"""
+    lowerlimit """5.0"""
+    tolerance """1.0"""
+    controlmethod """Fault injection with trace capture"""
+    measuringequipment """Fault injection rig"""
+    samplingplan """100% functional"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MCU-002"""

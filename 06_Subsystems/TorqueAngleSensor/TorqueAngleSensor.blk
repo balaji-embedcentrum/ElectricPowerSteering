@@ -1,0 +1,76 @@
+use block EPSSystem
+use block TAS_SensorElement
+use block TAS_SignalProcessing
+use interfaceset EPSSystemInterfaces
+use interfaceset TorqueAngleSensorInterfaces
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use featureset EPSFeatures
+
+hdef block TorqueAngleSensor
+  name """Torque and Angle Sensor Subsystem"""
+  description """
+    Dual-redundant torque and steering-column angle sensing subsystem for the EPS.
+    Two independent sensing channels — each based on a non-contact magnetic/inductive
+    principle — measure driver-applied torsion bar torque (+/-10 Nm range) and
+    absolute steering-column angle. The signal-processing element cross-checks both
+    channels for plausibility, applies filtering and offset compensation, and outputs
+    validated driver torque and steering angle to the assist law. Designed to ASIL-D
+    by fulfilling the ISO 26262 hardware architectural requirements for a single-point
+    fault metric (SPFM >= 99%) and a latent-fault metric (LFM >= 90%) through the
+    dual-channel monitoring concept.
+  """
+  designrationale """
+    Full dual-channel (1oo2D) architecture is chosen for ASIL-D integrity without
+    decomposition: Channel A and Channel B each independently sense torque via a
+    dedicated magnetostrictive/Hall-effect element and angle via a separate inductive
+    resolver-ring element on the same shaft. Any single channel failure is detected
+    within the diagnostic test interval by cross-channel comparison; the MCU FaultManagement
+    function is notified and a safe-state transition is initiated via SafeStateTransition.
+    A single shared ASIC integrating both analog front-ends on separate power domains
+    minimises mechanical package while maintaining electrical independence.
+  """
+  owner """Sensing Team"""
+  level subsystem
+  safetylevel ASIL-D
+  blocktype component
+  tags "sensor", "TAS", "dual-channel", "Hall", "inductive", "ASIL-D", "torque", "angle"
+  provides ref signal DriverTorque
+  provides ref signal SteeringAngle
+  provides ref signal SteeringAngleValidated
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block TAS_SensorElement
+  decomposesto ref block TAS_SignalProcessing
+  implements ref function TorqueSensorProcessing
+  enables ref feature TorqueAngleSensing
+  derivedfrom ref requirement SYS_REQ_010
+
+  def characteristic TorqueMeasurementRange
+    name """Torque Measurement Range"""
+    description """Full-scale bipolar torque range of each sensing channel"""
+    chartype critical
+    unit """Nm"""
+    nominalvalue """10.0"""
+    upperlimit """10.5"""
+    lowerlimit """9.5"""
+    tolerance """0.5"""
+    controlmethod """Static torque application on calibration rig; measure output vs reference transducer"""
+    measuringequipment """Calibrated reference torque transducer + DAQ"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-TAS-001"""
+
+  def characteristic ChannelMismatchThreshold
+    name """Channel Mismatch Plausibility Threshold"""
+    description """Maximum permissible delta between Channel A and Channel B torque readings before fault is declared"""
+    chartype critical
+    unit """Nm"""
+    nominalvalue """0.5"""
+    upperlimit """0.8"""
+    lowerlimit """0.2"""
+    tolerance """0.1"""
+    controlmethod """Inject calibrated offset on one channel; verify fault flag at threshold"""
+    measuringequipment """Fault injection rig + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-TAS-002"""

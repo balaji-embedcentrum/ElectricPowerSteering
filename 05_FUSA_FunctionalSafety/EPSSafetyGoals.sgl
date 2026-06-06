@@ -1,0 +1,119 @@
+use hazardanalysis EPSHazards
+use itemdefinition EPSItem
+
+hdef safetygoalset EPSSafetyGoals
+  name "Electric Power Steering Safety Goals"
+  description """
+    Safety goals derived from the EPS HARA per ISO 26262 Part 3 Clause 7. Defines safe
+    states, fault tolerant time intervals, and traceability to safety requirements. The
+    common safe state is removal of assist with retention of manual steering.
+    """
+  owner "Functional Safety Manager"
+  tags "ISO-26262", "safety-goals", "ASIL-D", "FTTI"
+  safetylevel ASIL-D
+
+  def safetygoal SG01_PreventSelfSteering
+    name "Prevent Unintended Steering Assist"
+    description """
+      The EPS SHALL NOT generate unintended assist torque. On detection of a fault that
+      could cause self-steering, the EPS SHALL remove assist (safe state) within the FTTI.
+      """
+    owner "Safety Goals Team"
+    tags "self-steering", "ASIL-D", "assist-removal"
+    safetylevel ASIL-D
+    derivedfrom ref hazard H01_SelfSteering
+    derivedfrom ref situation S01_Highway
+    mitigates ref hazard H01_SelfSteering
+    safestate """
+      Assist removed: motor de-energized, active short-circuit / freewheel engaged,
+      steering remains mechanically connected, fault broadcast on the vehicle network.
+      """
+    faulttoleranttime 50
+    emergencyoperationtime 0
+    allocatedto ref item EPSItem
+    leadsto ref requirement SYS_REQ_005
+    leadsto ref requirement SYS_REQ_006
+
+  def safetygoal SG02_MaintainManualSteering
+    name "Maintain Manual Steering Capability"
+    description """
+      The EPS SHALL ensure the driver always retains mechanical manual steering. Loss of
+      assist SHALL be controlled and SHALL never result in loss of steerability.
+      """
+    owner "Safety Goals Team"
+    tags "manual-steering", "ASIL-D", "fail-operational"
+    safetylevel ASIL-D
+    derivedfrom ref hazard H04_LossOfAssist
+    derivedfrom ref hazard H05_SteeringLock
+    mitigates ref hazard H04_LossOfAssist
+    mitigates ref hazard H05_SteeringLock
+    safestate """
+      Controlled assist removal with the steering column mechanically connected;
+      motor must not seize or block the column (freewheel guaranteed).
+      """
+    faulttoleranttime 100
+    emergencyoperationtime 0
+    allocatedto ref item EPSItem
+    leadsto ref requirement SYS_REQ_007
+
+  def safetygoal SG03_PreventReversedAssist
+    name "Prevent Reversed Assist Direction"
+    description """
+      The EPS SHALL apply assist only in the driver-intended direction. On detection of
+      reversed assist, the EPS SHALL remove assist within the FTTI.
+      """
+    owner "Safety Goals Team"
+    tags "reversed-assist", "ASIL-D", "direction"
+    safetylevel ASIL-D
+    derivedfrom ref hazard H02_ReversedAssist
+    mitigates ref hazard H02_ReversedAssist
+    safestate """
+      Assist removed within FTTI; the driver experiences only the (safe) manual
+      steering effort, never an opposing torque.
+      """
+    faulttoleranttime 50
+    emergencyoperationtime 0
+    allocatedto ref item EPSItem
+    leadsto ref requirement SYS_REQ_008
+
+  def safetygoal SG04_LimitAssistTorque
+    name "Limit Assist Torque to Safe Envelope"
+    description """
+      The EPS SHALL limit delivered assist torque to a safe envelope as a function of
+      driver torque and speed. On detection of excessive assist, it SHALL remove assist
+      within the FTTI.
+      """
+    owner "Safety Goals Team"
+    tags "torque-limit", "ASIL-D", "envelope"
+    safetylevel ASIL-D
+    derivedfrom ref hazard H03_ExcessiveAssist
+    mitigates ref hazard H03_ExcessiveAssist
+    safestate """
+      Assist torque clamped to the safe envelope; on violation, assist removed within FTTI.
+      """
+    faulttoleranttime 50
+    emergencyoperationtime 0
+    allocatedto ref item EPSItem
+    leadsto ref requirement SYS_REQ_009
+    leadsto ref requirement SYS_REQ_011
+
+  def safetygoal SG05_PreventSteeringLock
+    name "Prevent Steering Mechanism Lock"
+    description """
+      The EPS assist mechanism SHALL NOT block or seize the steering column. On any motor
+      or mechanism fault, the motor SHALL be brought to a freewheeling/short-circuit state
+      that does not impede manual steering.
+      """
+    owner "Safety Goals Team"
+    tags "steering-lock", "ASIL-D", "freewheel"
+    safetylevel ASIL-D
+    derivedfrom ref hazard H05_SteeringLock
+    mitigates ref hazard H05_SteeringLock
+    safestate """
+      Motor de-energized to a freewheel or balanced active short-circuit state that
+      produces no net braking torque on the column.
+      """
+    faulttoleranttime 100
+    emergencyoperationtime 0
+    allocatedto ref item EPSItem
+    leadsto ref requirement SYS_REQ_007

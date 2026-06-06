@@ -1,0 +1,51 @@
+use requirementset TorqueAngleSensorRequirements
+use block TAS_SensorElement
+
+hdef requirementset TAS_HardwareReqs
+  name "Torque/Angle Sensor Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the TAS sensing element, refining the TorqueAngleSensor
+    subsystem requirements per ASPICE HWE.1. Allocated to the TAS_SensorElement block.
+    Covers the dual-channel sensing principle, ASIC supply independence, environmental
+    ruggedness, and end-of-line calibration provision.
+    """
+  owner "Sensing Hardware Team"
+  safetylevel ASIL-D
+  level component
+  tags "TAS", "hardware-requirements", "HWE.1", "dual-channel", "Hall", "inductive"
+
+  def requirement TAS_HWREQ_001
+    name "Dual Independent Sensing Channels"
+    description "The TAS_SensorElement SHALL implement two fully electrically independent sensing channels: Channel A using a magnetostrictive/Hall-effect torsion-bar sensor and Channel B using an inductive resolver-ring sensor, each on a separate power supply domain with less than 1% cross-coupling between channels."
+    rationale "Physical independence of the two sensing principles ensures that a single hardware fault (e.g., magnet demagnetisation or inductive coil open) cannot simultaneously invalidate both channels."
+    verificationcriteria "Apply supply-fault on Channel A power rail; verify Channel B continues to output valid data within specification. Measure cross-coupling < 1% FSR."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TAS_SensorElement
+
+  def requirement TAS_HWREQ_002
+    name "Integrated Sensor ASIC with Safety Diagnostics"
+    description "Each sensing channel SHALL use an automotive-qualified ASIL-D sensor ASIC that implements internal self-diagnostics (supply monitor, signal-range check, temperature sensor, CRC generation) and reports health status in every SPI frame."
+    rationale "On-ASIC diagnostics provide the first layer of sensor integrity; CRC ensures digital transmission integrity to the signal-processing element."
+    verificationcriteria "Review ASIC safety manual; inject out-of-range input; verify status bits and CRC error flag appear in the SPI frame output."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TAS_SensorElement
+
+  def requirement TAS_HWREQ_003
+    name "Environmental Protection and Operating Range"
+    description "The TAS_SensorElement SHALL operate within specification across -40 degC to +125 degC ambient temperature, supply voltage 4.5 V to 5.5 V (or 11 V to 14 V for 12V domain supply), and SHALL meet IP6K9K ingress protection per IEC 60529 to withstand underhood moisture and road spray."
+    rationale "Automotive underhood environment demands wide temperature range and high-pressure water ingress protection for reliable sensor operation throughout the vehicle lifetime."
+    verificationcriteria "Temperature sweep -40 to +125 degC on climatic chamber; verify torque accuracy within +/-1% FSR at extremes. IP6K9K test per IEC 60529."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TAS_SensorElement

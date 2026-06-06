@@ -1,0 +1,72 @@
+hdef requirementset RegulatoryRequirements
+  name "Regulatory and Homologation Requirements — Electric Power Steering"
+  description """
+    Legal, homologation, and standards requirements applicable to the EPS as a
+    steering-control item. Captured during SYS.1 alongside the OEM requirements.
+    System requirements that exist to satisfy a regulation refine the corresponding
+    regulatory requirement below.
+    """
+  owner "Homologation and Compliance Office"
+  tags "regulatory", "homologation", "compliance", "SYS.1", "EPS"
+  safetylevel ASIL-D
+  level product
+
+  def requirement REG_REQ_001
+    name "UN Regulation No. 79 — Steering Equipment"
+    description "The EPS SHALL comply with UN Regulation No. 79 for steering equipment, including provisions for advanced driver assistance steering systems (ACSF/CSF)."
+    rationale "Mandatory type-approval regulation for steering systems in UNECE markets."
+    verificationcriteria "Type-approval test evidence demonstrating conformance to UN R79 clauses including failure behavior."
+    reqtype compliance
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement REG_REQ_002
+    name "FMVSS 126 — Electronic Stability Control Interface"
+    description "The EPS SHALL not impair vehicle compliance with FMVSS 126 and SHALL support the steering interface required by stability control in applicable markets."
+    rationale "US market homologation requirement affecting steering actuation."
+    verificationcriteria "Vehicle-level ESC interaction test evidence in the US market configuration."
+    reqtype compliance
+    status approved
+    safetylevel ASIL-C
+    level product
+
+  def requirement REG_REQ_003
+    name "ISO 26262 Road Vehicles Functional Safety"
+    description "The EPS development SHALL conform to ISO 26262:2018 parts 2-9 for the determined ASIL, including the safety lifecycle and confirmation measures."
+    rationale "State-of-the-art functional safety standard, contractually and legally expected."
+    verificationcriteria "ISO 26262 safety case and functional safety assessment report."
+    reqtype compliance
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement REG_REQ_004
+    name "CISPR 25 / UN R10 — EMC"
+    description "The EPS SHALL meet CISPR 25 conducted/radiated emission limits and UN Regulation No. 10 electromagnetic compatibility requirements."
+    rationale "EMC homologation for electric/electronic vehicle components."
+    verificationcriteria "EMC chamber test reports per CISPR 25 (Class 5) and UN R10."
+    reqtype compliance
+    status approved
+    safetylevel QM
+    level product
+
+  def requirement REG_REQ_005
+    name "ISO 21434 Road Vehicle Cybersecurity"
+    description "The EPS SHALL conform to ISO/SAE 21434 for cybersecurity engineering, with a TARA and corresponding cybersecurity controls."
+    rationale "Cybersecurity regulation (UN R155) and standard for connected vehicle items."
+    verificationcriteria "ISO 21434 work products and cybersecurity case delivered and assessed."
+    reqtype compliance
+    status approved
+    safetylevel ASIL-B
+    level product
+
+  def requirement REG_REQ_006
+    name "ECE R100 / Electrical Safety (48V)"
+    description "For 48V variants, the EPS SHALL meet applicable electrical-safety provisions for the vehicle low-voltage/48V system."
+    rationale "Electrical safety compliance for 48V mild-hybrid supply variants."
+    verificationcriteria "Electrical safety test evidence for the 48V configuration."
+    reqtype compliance
+    status approved
+    safetylevel ASIL-C
+    level product

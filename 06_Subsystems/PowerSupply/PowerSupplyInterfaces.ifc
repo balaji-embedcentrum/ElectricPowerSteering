@@ -1,0 +1,78 @@
+use block PowerSupply
+
+hdef interfaceset PowerSupplyInterfaces
+  name "Power Supply Subsystem Internal Interfaces"
+  description """
+    Interfaces internal to the Power Supply subsystem: regulated rail voltages,
+    power-good status, and over/under-voltage fault signals exchanged between
+    the PSU_Regulator hardware block and the rest of the EPS (primarily the
+    Motor Control Unit). These complement the system-level SupplyVoltage signal
+    with subsystem-resolution health and protection indications.
+    """
+  owner "Power Electronics Team"
+  tags "PSU", "internal-interfaces", "power-good", "rail-voltage"
+  safetylevel ASIL-C
+  allocatedto ref block PowerSupply
+
+  def datatype RailVoltageData
+    name "Regulated Rail Voltage Data"
+    description "Composite: 5V logic rail, 3.3V I/O rail, 12V gate-drive rail voltages in volts (V)"
+    level subsystem
+
+  def datatype PowerGoodData
+    name "Power-Good Status Data"
+    description "Wire-AND of all regulated rail power-good flags; TRUE only when all rails are within regulation"
+    level subsystem
+
+  def datatype PSUFaultData
+    name "PSU Fault Status Data"
+    description "Composite fault flags: under-voltage, over-voltage, load-dump active, reverse-polarity detected"
+    level subsystem
+
+  def signal Rail5V
+    name "5V Logic Rail Voltage"
+    description "Regulated 5V supply for MCU I/O, sensor interfaces, and logic circuits; monitored by the UV/OV comparator"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype RailVoltageData
+    safetylevel ASIL-C
+
+  def signal Rail3V3
+    name "3.3V I/O Rail Voltage"
+    description "Regulated 3.3V supply for low-voltage logic, CAN transceiver, and digital I/O; monitored by the UV/OV comparator"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype RailVoltageData
+    safetylevel ASIL-C
+
+  def signal Rail12VGateDrive
+    name "12V Gate-Drive Rail Voltage"
+    description "Regulated 12V supply for the gate-driver ICs; monitored for under-voltage lockout (UVLO) protection"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype RailVoltageData
+    safetylevel ASIL-C
+
+  def signal PowerGood
+    name "Power-Good Status"
+    description "Active-high signal asserted when all regulated rails are within specification; wire-AND of individual rail comparator outputs; input to MCU assist-enable gate"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype PowerGoodData
+    safetylevel ASIL-C
+
+  def signal PSUFaultStatus
+    name "PSU Fault Status"
+    description "Aggregated PSU fault flag bus: UV, OV, load-dump, and reverse-polarity indicators routed to the MCU FaultManagement function"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype PSUFaultData
+    safetylevel ASIL-C
+
+  def operation PSUSelfTest
+    name "PSU Power-On Self-Test"
+    description "Power-on self-test of comparator thresholds, TVS clamp continuity, and power-good logic executed before the MCU enables assist"
+    owner "Power Electronics Team"
+    level subsystem
+    requires ref datatype PSUFaultData
+    safetylevel ASIL-C

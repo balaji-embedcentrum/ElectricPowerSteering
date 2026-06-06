@@ -1,0 +1,126 @@
+use block SteeringMotor
+use interfaceset SteeringMotorInterfaces
+
+hdef block Motor_PMSM
+  name """PMSM Assist Motor"""
+  description """
+    The brushless three-phase permanent-magnet synchronous motor that converts
+    electrical energy (three-phase AC from the power stage) into rotary assist
+    torque at the steering column or rack. Ten-pole (5 pole-pair) surface-mount
+    NdFeB rotor, concentrated or distributed stator winding, class-H insulation,
+    integral resolver or redundant AMR hall-array for rotor-position feedback,
+    and an NTC thermistor for winding temperature monitoring. Sealed to IP6K9K.
+  """
+  owner """Power Electronics Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "PMSM", "motor", "brushless", "10-pole", "NdFeB", "hardware", "ASIL-D"
+  needs ref signal PhaseVoltages
+  provides ref signal AssistTorqueActual
+  decomposedfrom ref block SteeringMotor
+
+  def characteristic PolePairs
+    name """Number of Pole Pairs"""
+    description """Rotor pole-pair count; determines electrical frequency at a given mechanical speed"""
+    chartype critical
+    unit """-"""
+    nominalvalue """5"""
+    upperlimit """5"""
+    lowerlimit """5"""
+    tolerance """0"""
+    controlmethod """Design inspection and resolver pole-pair verification"""
+    measuringequipment """Resolver excitation and back-EMF frequency measurement"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PMSM-001"""
+
+  def characteristic TorqueConstant
+    name """Motor Torque Constant (Kt)"""
+    description """Motor torque constant relating q-axis current to shaft torque; basis for the FOC current-to-torque model"""
+    chartype critical
+    unit """Nm/A"""
+    nominalvalue """0.110"""
+    upperlimit """0.118"""
+    lowerlimit """0.102"""
+    tolerance """0.004"""
+    controlmethod """Locked-rotor torque measurement vs DC current at rated temperature"""
+    measuringequipment """Calibrated load cell + precision current source"""
+    samplingplan """Type test + sample EOL"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """EPS-MOT-PMSM-002"""
+
+  def characteristic BackEMFConstant
+    name """Back-EMF Constant (Ke)"""
+    description """Open-circuit line-to-line back-EMF constant (peak); equal to Kt in SI units for a sinusoidal PMSM"""
+    chartype critical
+    unit """V/(rad/s)"""
+    nominalvalue """0.110"""
+    upperlimit """0.118"""
+    lowerlimit """0.102"""
+    tolerance """0.004"""
+    controlmethod """No-load spin test: measure open-circuit line voltage vs speed"""
+    measuringequipment """Precision voltmeter + optical tachometer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PMSM-003"""
+
+  def characteristic PhaseResistance
+    name """Phase Winding Resistance (per phase, at 25 degC)"""
+    description """DC resistance of one stator phase winding; basis for copper loss and thermal model"""
+    chartype significant
+    unit """mOhm"""
+    nominalvalue """18.0"""
+    upperlimit """21.0"""
+    lowerlimit """15.0"""
+    tolerance """1.5"""
+    controlmethod """Four-wire Kelvin resistance measurement at 25 degC"""
+    measuringequipment """Calibrated micro-ohmmeter"""
+    samplingplan """100% EOL"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MOT-PMSM-004"""
+
+  def characteristic PhaseInductance
+    name """d/q-Axis Phase Inductance"""
+    description """Synchronous inductance (Ld approx Lq for surface-mount PMSM); governs current ripple and field-weakening range"""
+    chartype significant
+    unit """uH"""
+    nominalvalue """85.0"""
+    upperlimit """100.0"""
+    lowerlimit """70.0"""
+    tolerance """7.5"""
+    controlmethod """LCR bridge measurement at 1 kHz, zero-current bias"""
+    measuringequipment """Precision LCR bridge"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PMSM-005"""
+
+  def characteristic RotorInertia
+    name """Rotor Moment of Inertia"""
+    description """Rotor inertia contributing to column inertia feel; must be within OEM steering-feel budget"""
+    chartype significant
+    unit """kg.mm2"""
+    nominalvalue """12.0"""
+    upperlimit """15.0"""
+    lowerlimit """9.0"""
+    tolerance """1.5"""
+    controlmethod """Measured by angular acceleration test on motor test rig"""
+    measuringequipment """Motor dynamometer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PMSM-006"""
+
+  def characteristic MaxWindingTemp
+    name """Maximum Winding Temperature"""
+    description """Absolute maximum allowed stator winding temperature; above this level insulation degradation leads to inter-turn fault risk"""
+    chartype critical
+    unit """degC"""
+    nominalvalue """160.0"""
+    upperlimit """160.0"""
+    lowerlimit """155.0"""
+    tolerance """2.0"""
+    controlmethod """Thermocouple embedded in winding during rated-load thermal soak"""
+    measuringequipment """Calibrated thermocouple + data logger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MOT-PMSM-007"""

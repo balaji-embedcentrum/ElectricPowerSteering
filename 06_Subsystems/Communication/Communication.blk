@@ -1,0 +1,109 @@
+use block EPSSystem
+use block Comm_Transceiver
+use block Comm_Stack
+use interfaceset EPSSystemInterfaces
+use interfaceset CommunicationInterfaces
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use featureset EPSFeatures
+use configset EPSFeatures_Config
+
+hdef block Communication
+  name """Communication Subsystem (CAN-FD / FlexRay + UDS Diagnostics)"""
+  description """
+    The Communication subsystem is the gateway between the EPS ECU and the vehicle
+    network. It handles CAN-FD (ISO 11898-2:2016) at 500 kbit/s nominal / 5 Mbit/s
+    data-phase, optional FlexRay channel B, and ISO 14229 UDS diagnostic services.
+    It receives vehicle speed and ADAS steering requests from the chassis domain,
+    broadcasts the periodic EPS status frame, and manages non-volatile DTC storage
+    with freeze frames. Bus-off recovery and SecOC message authentication (optional)
+    are also hosted here.
+    Decomposes into the Comm_Stack software component (SWE.2) and the
+    Comm_Transceiver hardware component (HWE.2).
+  """
+  designrationale """
+    Separating the communication stack from the control software enables independent
+    ASPICE SWE/HWE process chains and clear ASIL decomposition: the CAN-FD receive
+    path for VehicleSpeed is ASIL-B (impacts assist shaping), while UDS diagnostics
+    are QM. An ASIL-B-rated CAN-FD transceiver (TJA1153 or equivalent) with
+    hardware bus-off detection keeps the safety-relevant receive latency within the
+    communication matrix budget and isolates bus faults from the control path.
+  """
+  owner """Communication Team"""
+  level subsystem
+  safetylevel ASIL-B
+  blocktype component
+  tags "communication", "CAN-FD", "UDS", "FlexRay", "ASIL-B", "ISO-14229"
+  needs ref signal EPSStatus
+  provides ref signal VehicleSpeed
+  provides ref signal ADASRequest
+  provides ref operation CommunicationMgmtOp
+  provides ref operation DiagnosticReport
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block Comm_Stack
+  decomposesto ref block Comm_Transceiver
+  implements ref function CommunicationManagement
+  implements ref function DiagnosticManagement
+  enables ref feature CANInterface
+  derivedfrom ref requirement SYS_REQ_015
+  derivedfrom ref requirement SYS_REQ_016
+
+  def characteristic CANFDBitRateNominal
+    name """CAN-FD Nominal Bit Rate"""
+    description """Arbitration-phase bit rate of the CAN-FD interface per the OEM network specification"""
+    chartype critical
+    unit """kbit/s"""
+    nominalvalue """500"""
+    upperlimit """500"""
+    lowerlimit """500"""
+    tolerance """0"""
+    controlmethod """CAN-FD analyser measurement at ECU connector"""
+    measuringequipment """Vector CANalyzer / PCAN-FD"""
+    samplingplan """100% EOL"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-COM-001"""
+
+  def characteristic CANFDBitRateData
+    name """CAN-FD Data-Phase Bit Rate"""
+    description """Data-phase bit rate for CAN-FD frames (BRS bit set) — 5 Mbit/s per OEM spec"""
+    chartype critical
+    unit """Mbit/s"""
+    nominalvalue """5.0"""
+    upperlimit """5.0"""
+    lowerlimit """5.0"""
+    tolerance """0.0"""
+    controlmethod """CAN-FD analyser captures data-phase timing on sample unit"""
+    measuringequipment """Vector CANalyzer FD / Kvaser Memorator"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-COM-002"""
+
+  def characteristic BusOffRecoveryTime
+    name """Bus-Off Recovery Time"""
+    description """Time from CAN bus-off detection to first successful re-integration attempt per ISO 11898-1"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """200"""
+    upperlimit """500"""
+    lowerlimit """128"""
+    tolerance """10"""
+    controlmethod """Fault injection (dominant stuffing) on bus; measure recovery with analyser"""
+    measuringequipment """CAN bus-error injector + timing analyser"""
+    samplingplan """Type test + periodic EMC"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-COM-003"""
+
+  def characteristic UDSResponseTime
+    name """UDS Response Time (P2)"""
+    description """Maximum time from UDS request receipt to first response (P2 server timer per ISO 14229-1)"""
+    chartype significant
+    unit """ms"""
+    nominalvalue """25"""
+    upperlimit """50"""
+    lowerlimit """0"""
+    tolerance """5"""
+    controlmethod """Measure P2 on diagnostic tester trace"""
+    measuringequipment """CANoe + diagnostic tester"""
+    samplingplan """Per session type"""
+    inspectionfrequency """Integration test"""
+    documentreference """EPS-COM-004"""

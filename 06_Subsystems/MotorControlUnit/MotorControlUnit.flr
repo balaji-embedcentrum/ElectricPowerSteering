@@ -1,0 +1,103 @@
+use functionset EPSSystemFunctions
+use requirementset MotorControlUnitRequirements
+use failureset EPSSystemFailures
+use block MotorControlUnit
+use testset EPSSystemTests
+
+hdef failureset MotorControlUnitFailures
+  name "Motor Control Unit FMEA"
+  description """
+    Failure Mode and Effects Analysis for the steering ECU. Covers control-software
+    torque errors, PWM timing faults, watchdog/lockup, and memory corruption, and their
+    propagation to the system-level self-steering and reversed-assist failures.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level subsystem
+  timingreference ms
+  occursin ref block MotorControlUnit
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "MCU", "ECU", "ASIL-D"
+
+  def failuremode FM_MCU_TorqueRunaway
+    name "Control Torque Runaway"
+    description "Control software computes and commands excessive or uncommanded assist torque due to algorithm fault or corrupted state"
+    owner "Reliability Engineering"
+    failurerate 2.0e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    effects ref failuremode FM_SYS_SelfSteering within 5
+    detectedby ref function AssistTorqueMonitor within 10
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement MCU_REQ_003
+    allocatedto ref block MotorControlUnit
+
+  def failuremode FM_MCU_PWMTimingError
+    name "PWM Timing / Commutation Error"
+    description "Incorrect PWM phase timing or commutation sign produces wrong-direction or distorted torque"
+    owner "Reliability Engineering"
+    failurerate 1.0e-7
+    severity 9
+    occurrence 2
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    effects ref failuremode FM_SYS_ReversedAssist within 5
+    detectedby ref function AssistTorqueMonitor within 10
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement MCU_REQ_002
+    allocatedto ref block MotorControlUnit
+
+  def failuremode FM_MCU_WatchdogTimeout
+    name "Software Hang / Watchdog Timeout"
+    description "Application task hangs or overruns; watchdog handshake missed"
+    owner "Reliability Engineering"
+    failurerate 5.0e-7
+    severity 8
+    occurrence 3
+    detectability 2
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    detectedby ref function FaultManagement within 10
+    mitigatedby ref function SafeStateTransition within 30
+    testedby ref testcase TC_SYS_003
+    derivedfrom ref requirement MCU_REQ_005
+    allocatedto ref block MotorControlUnit
+
+  def failuremode FM_MCU_MemoryCorruption
+    name "Safety Memory Corruption"
+    description "Bit flip or corruption of calibration/state data in RAM/ROM"
+    owner "Reliability Engineering"
+    failurerate 3.0e-7
+    severity 8
+    occurrence 2
+    detectability 5
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 1
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    effects ref failuremode FM_MCU_TorqueRunaway within 5
+    detectedby ref function FaultManagement within 1
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_003
+    derivedfrom ref requirement MCU_REQ_005
+    allocatedto ref block MotorControlUnit

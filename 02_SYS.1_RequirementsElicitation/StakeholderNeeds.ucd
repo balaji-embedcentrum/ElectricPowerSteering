@@ -1,0 +1,86 @@
+use functionset EPSSystemFunctions
+
+hdef usecaseset StakeholderNeeds
+  name "EPS Stakeholder Needs and Actors"
+  description """
+    Stakeholder context for the Electric Power Steering system: the actors that
+    interact with the EPS and the high-level needs they place on it. This is the
+    SYS.1 actor/need view; detailed operational use cases live in the SYS.3
+    EPSUseCases diagram, which reuses these actors.
+    """
+  owner "Customer Program Office"
+  tags "SYS.1", "stakeholder", "actors", "needs"
+
+  def actor Driver
+    name "Driver"
+    description "The human driver who steers the vehicle and expects effort reduction and predictable steering feel"
+    actortype primary
+
+  def actor ADASDomainController
+    name "ADAS Domain Controller"
+    description "Vehicle driver-assistance controller that issues steering overlay requests (lane keeping, park assist)"
+    actortype secondary
+
+  def actor ServiceTechnician
+    name "Service Technician"
+    description "Workshop technician performing diagnostics, calibration, and repair on the EPS"
+    actortype primary
+
+  def actor OEMSystemIntegrator
+    name "OEM System Integrator"
+    description "Vehicle-maker engineer integrating the EPS into the vehicle E/E and chassis architecture"
+    actortype secondary
+
+  def actor HomologationAuthority
+    name "Homologation Authority"
+    description "Type-approval authority verifying regulatory conformance of the steering system"
+    actortype secondary
+
+  def usecase NeedSteeringAssist
+    name "Obtain Steering Assist"
+    description "Driver needs reduced steering effort that adapts to vehicle speed"
+    from ref actor Driver
+    to ref function AssistTorqueControl
+    connection associated
+
+  def usecase NeedPredictableFeel
+    name "Experience Predictable Steering Feel"
+    description "Driver needs consistent, speed-dependent steering feel and return-to-center"
+    from ref actor Driver
+    to ref function SpeedAdaptiveAssist
+    connection associated
+
+  def usecase NeedManualFallback
+    name "Retain Manual Steering on Fault"
+    description "Driver needs to keep steering the vehicle mechanically if assist is lost"
+    from ref actor Driver
+    to ref function SafeStateTransition
+    connection associated
+
+  def usecase NeedADASActuation
+    name "Execute ADAS Steering Requests"
+    description "ADAS controller needs the EPS to act as the steering actuator within authority limits"
+    from ref actor ADASDomainController
+    to ref function ADASInterfaceControl
+    connection associated
+
+  def usecase NeedDiagnostics
+    name "Diagnose and Service the EPS"
+    description "Service technician needs UDS diagnostics, fault memory, and calibration routines"
+    from ref actor ServiceTechnician
+    to ref function DiagnosticManagement
+    connection associated
+
+  def usecase NeedNetworkIntegration
+    name "Integrate with Vehicle Network"
+    description "OEM integrator needs the EPS to communicate per the vehicle communication matrix"
+    from ref actor OEMSystemIntegrator
+    to ref function CommunicationManagement
+    connection associated
+
+  def usecase NeedRegulatoryConformance
+    name "Demonstrate Regulatory Conformance"
+    description "Homologation authority needs evidence of safe steering behavior under fault"
+    from ref actor HomologationAuthority
+    to ref function FaultManagement
+    connection associated

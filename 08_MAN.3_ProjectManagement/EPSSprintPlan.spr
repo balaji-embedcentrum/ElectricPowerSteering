@@ -1,0 +1,83 @@
+use agentset EPSAgents
+
+hdef sprint EPSSprintPlan
+  name "EPS MBSE — Sprint Plan (Summary)"
+  description "Intentionally brief sprint summary for the EPS digital twin. Snapshot only; not maintained as a live backlog."
+  owner "Project Manager"
+  startdate "2026-06-01"
+  enddate "2026-07-10"
+  comment "Single summary sprint covering the MBSE model baseline G0-G3."
+
+  def epic SafetyChain
+    name "Safety Chain Baseline"
+    description "Item definition, HARA, safety goals, FSC, and safety mechanisms."
+    assignedto ref agent SafetyManager
+    issuestatus done
+    priority critical
+
+    def story HARAandGoals
+      name "HARA and Safety Goals"
+      assignedto ref agent SafetyAnalyst
+      issuestatus done
+      priority high
+      points 8
+
+      def task AuthorHARA
+        name "Author hazard analysis and ASIL"
+        assignedto ref agent SafetyAnalyst
+        issuestatus done
+        priority high
+        points 3
+        outputfile "05_FUSA_FunctionalSafety/EPSHazards.haz"
+
+      def task AuthorSafetyGoals
+        name "Derive safety goals with FTTI"
+        assignedto ref agent SafetyManager
+        issuestatus done
+        priority high
+        points 3
+        outputfile "05_FUSA_FunctionalSafety/EPSSafetyGoals.sgl"
+
+  def epic SystemModel
+    name "System Architecture Baseline"
+    description "System requirements, functions, blocks, and interfaces."
+    assignedto ref agent SystemArchitect
+    issuestatus done
+    priority high
+
+    def story SystemArchitecture
+      name "System Architecture"
+      assignedto ref agent SystemArchitect
+      issuestatus done
+      priority high
+      points 13
+
+      def task AuthorSystemBlock
+        name "Author system block and decomposition"
+        assignedto ref agent SystemArchitect
+        issuestatus done
+        priority high
+        points 5
+        outputfile "04_SYS.3_SystemArchitecture/EPS.blk"
+
+  def epic Verification
+    name "Verification Baseline"
+    description "System, software, and safety-validation test suites."
+    assignedto ref agent TestEngineer
+    issuestatus inprogress
+    priority high
+
+    def story SystemTests
+      name "System Qualification Tests"
+      assignedto ref agent TestEngineer
+      issuestatus inprogress
+      priority high
+      points 8
+
+      def task AuthorSystemTests
+        name "Author system test suite"
+        assignedto ref agent TestEngineer
+        issuestatus done
+        priority high
+        points 5
+        outputfile "07_Verification/SYS.5_SystemQualificationTest/EPSSystemTests.tst"

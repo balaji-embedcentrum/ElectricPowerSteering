@@ -1,0 +1,127 @@
+use block EPSSystem
+use block Mech_GearAssembly
+use featureset EPSFeatures
+use interfaceset EPSSystemInterfaces
+use requirementset EPSSystemRequirements
+
+hdef block MechanicalAssist
+  name """Mechanical Assist Mechanism (Column Worm-Gear / Belt + Ball-Screw)"""
+  description """
+    The mechanical power-transmission subsystem of the EPS. Transfers motor output
+    torque to the steering column (column-assist) or rack (rack-assist) via a
+    worm-gear or belt-driven ball-screw reduction mechanism. This subsystem is
+    purely hardware/mechanical: it contains no electronics, sensors, or software.
+    Back-drivability is a primary design requirement — on loss of motor torque the
+    gear mechanism must freewheel, preserving unimpeded manual steering.
+  """
+  designrationale """
+    A single-start worm gear with a lead angle above the friction cone (~8 degrees)
+    guarantees back-drivability from the column side under all operating temperatures
+    and wear states. The worm-wheel material (bronze) and surface finish are chosen
+    for low Coulomb friction and long fatigue life. For rack-assist variants a
+    recirculating ball-screw driven via a toothed belt achieves similar ratio and
+    efficiency with higher axial-force capability and inherently low static friction,
+    easing the back-drivability margin. Gear ratio nominally 20:1 (column-assist)
+    amplifies motor torque to the rated 12 Nm column torque at 0.6 Nm motor peak.
+    Backlash is bounded at assembly to limit torque dead-band and audible rattle.
+  """
+  owner """Mechanical Design Team"""
+  level subsystem
+  safetylevel ASIL-D
+  blocktype component
+  tags "mechanical", "worm-gear", "ball-screw", "back-drivable", "ASIL-D", "gear-assembly"
+  needs ref signal AssistTorqueActual
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block Mech_GearAssembly
+  enables ref feature MechanicalAssist
+  derivedfrom ref requirement SYS_REQ_007
+  derivedfrom ref requirement SYS_REQ_001
+
+  def characteristic GearRatio
+    name """Mechanical Gear Ratio"""
+    description """
+      Overall torque-multiplication ratio from motor shaft to steering column/rack.
+      A nominal 20:1 ratio converts up to 0.6 Nm motor torque to 12 Nm column assist.
+    """
+    chartype critical
+    unit """ratio"""
+    nominalvalue """20.0"""
+    upperlimit """21.0"""
+    lowerlimit """19.0"""
+    tolerance """0.5"""
+    controlmethod """Gear-measurement machine (GMM) tooth-count / pitch verification"""
+    measuringequipment """Gear measurement machine"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MECH-001"""
+
+  def characteristic BackDriveEfficiency
+    name """Back-Drive Efficiency"""
+    description """
+      Mechanical efficiency when the steering column drives the motor shaft
+      (back-drive direction). Must exceed 40 % to ensure the driver can steer
+      manually without excessive resistance when motor assist is absent.
+    """
+    chartype critical
+    unit """percent"""
+    nominalvalue """55.0"""
+    upperlimit """75.0"""
+    lowerlimit """40.0"""
+    tolerance """5.0"""
+    controlmethod """Steering rig measurement of manual column torque with motor free-running"""
+    measuringequipment """Calibrated rotary torque transducer on steering rig"""
+    samplingplan """Type test + AQL sample per batch"""
+    inspectionfrequency """Design validation + per production batch"""
+    documentreference """EPS-MECH-002"""
+
+  def characteristic ForwardDriveEfficiency
+    name """Forward Drive Efficiency"""
+    description """
+      Mechanical efficiency in the motor-to-column assist direction.
+      Determines thermal loading on the motor and gear surfaces.
+    """
+    chartype significant
+    unit """percent"""
+    nominalvalue """72.0"""
+    upperlimit """80.0"""
+    lowerlimit """65.0"""
+    tolerance """3.0"""
+    controlmethod """Rig measurement of output torque vs motor input torque"""
+    measuringequipment """Dual torque transducer steering rig"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-MECH-003"""
+
+  def characteristic Backlash
+    name """Gear Backlash at Column"""
+    description """
+      Total rotational dead-band measured at the steering column due to gear
+      clearance. Bounded to limit torque ripple, on-centre feel deviation, and
+      audible rattle on rough road.
+    """
+    chartype critical
+    unit """arcmin"""
+    nominalvalue """3.0"""
+    upperlimit """6.0"""
+    lowerlimit """0.5"""
+    tolerance """1.0"""
+    controlmethod """Dial gauge / encoder measurement at column with motor shaft locked"""
+    measuringequipment """Rotary encoder + fixture"""
+    samplingplan """100% end-of-line"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-MECH-004"""
+
+  def characteristic MechanismMass
+    name """Gear Mechanism Mass"""
+    description """Mass of the worm-gear / ball-screw assembly including housing"""
+    chartype significant
+    unit """kg"""
+    nominalvalue """1.8"""
+    upperlimit """2.2"""
+    lowerlimit """1.4"""
+    tolerance """0.2"""
+    controlmethod """Calibrated scale measurement"""
+    measuringequipment """Calibrated weighing scale"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MECH-005"""

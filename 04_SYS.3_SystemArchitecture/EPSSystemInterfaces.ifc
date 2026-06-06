@@ -1,0 +1,333 @@
+use configset EPSFeatures_Config
+
+hdef interfaceset EPSSystemInterfaces
+  name "Electric Power Steering System Interfaces"
+  description """
+    System-level interface definitions for the EPS: operations (request/response),
+    signals (broadcast/monitor), datatypes, and parameters that flow between the
+    EPS subsystems and across the external boundary (driver torque sensor, vehicle
+    network, motor, supply).
+    """
+  owner "System Architecture Team"
+  tags "EPS", "system-interfaces", "signals", "operations"
+  safetylevel ASIL-D
+  allocatedto ref block EPSSystem
+
+  def datatype TorqueValue
+    name "Torque Value"
+    description "Torque measurement/command in Newton-metres (Nm)"
+    level system
+
+  def datatype AngleValue
+    name "Angle Value"
+    description "Steering/rotor angle in degrees or radians"
+    level system
+
+  def datatype CurrentValue
+    name "Current Value"
+    description "Electrical current in amperes (A)"
+    level system
+
+  def datatype VoltageValue
+    name "Voltage Value"
+    description "Electrical voltage in volts (V)"
+    level system
+
+  def datatype TemperatureValue
+    name "Temperature Value"
+    description "Temperature in degrees Celsius"
+    level system
+
+  def datatype SpeedValue
+    name "Speed Value"
+    description "Vehicle or motor speed (km/h or RPM)"
+    level system
+
+  def datatype DutyCycleValue
+    name "Duty Cycle Value"
+    description "PWM duty cycle as a percentage (0-100%)"
+    level system
+
+  def datatype FaultCode
+    name "Fault Code"
+    description "Diagnostic trouble code (DTC) per ISO 14229 / UDS"
+    level system
+
+  def datatype BooleanFlag
+    name "Boolean Flag"
+    description "Binary status flag (0/1)"
+    level system
+
+  def datatype AssistControlData
+    name "Assist Control Data"
+    description "Composite: assist torque command, gain state, ADAS overlay, authority limit"
+    level system
+
+  def datatype CANMessageData
+    name "CAN Message Data"
+    description "CAN-FD frame: arbitration ID, DLC, payload up to 64 bytes"
+    level system
+
+  def operation AssistControlOp
+    name "Assist Control"
+    description "Compute assist torque from driver torque, angle, speed, and overlays"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype AssistControlData
+    safetylevel ASIL-D
+
+  def operation MotorDriveOp
+    name "Motor Drive"
+    description "Field-oriented current control and SVPWM generation for the assist motor"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype DutyCycleValue
+    safetylevel ASIL-D
+
+  def operation ADASInterfaceOp
+    name "ADAS Interface"
+    description "Validate and inject ADAS steering overlay requests within authority limits"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype AssistControlData
+    safetylevel ASIL-D
+
+  def operation SafetyShutdown
+    name "Safety Shutdown"
+    description "Execute safe-state transition: de-energize motor, engage active short-circuit, retain manual steering"
+    owner "Safety Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel ASIL-D
+
+  def operation CommunicationMgmtOp
+    name "Communication Management"
+    description "Manage CAN-FD/FlexRay scheduling: vehicle speed, ADAS requests, status, UDS"
+    owner "Communication Team"
+    level system
+    requires ref datatype CANMessageData
+    safetylevel ASIL-B
+    when ref config c_CANInterface
+
+  def operation DiagnosticReport
+    name "Diagnostic Report"
+    description "Generate diagnostic report: DTCs, freeze frames, operating data"
+    owner "Diagnostics Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel QM
+
+  def operation PowerSupplyMgmtOp
+    name "Power Supply Management"
+    description "Regulate and monitor ECU/motor supply rails, provide power-good and protection"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype VoltageValue
+    safetylevel ASIL-C
+
+  def signal DriverTorque
+    name "Driver Torque"
+    description "Validated driver-applied steering torque from the dual torque sensor"
+    owner "Sensing Team"
+    level system
+    requires ref datatype TorqueValue
+    safetylevel ASIL-D
+
+  def signal SteeringAngle
+    name "Steering Angle (Raw)"
+    description "Raw steering-column angle from the torque/angle sensor"
+    owner "Sensing Team"
+    level system
+    requires ref datatype AngleValue
+    safetylevel ASIL-D
+
+  def signal SteeringAngleValidated
+    name "Steering Angle (Validated)"
+    description "Plausibility-checked steering angle used by the assist law"
+    owner "Sensing Team"
+    level system
+    requires ref datatype AngleValue
+    safetylevel ASIL-D
+
+  def signal RotorPosition
+    name "Rotor Position"
+    description "Motor electrical rotor angle from resolver/encoder for the Park transform"
+    owner "Sensing Team"
+    level system
+    requires ref datatype AngleValue
+    safetylevel ASIL-D
+
+  def signal MotorSpeed
+    name "Motor Speed"
+    description "Derived rotor speed for damping and field weakening"
+    owner "Sensing Team"
+    level system
+    requires ref datatype SpeedValue
+    safetylevel ASIL-C
+
+  def signal PhaseCurrentA
+    name "Phase Current A"
+    description "Measured motor phase-A current for the FOC current loop and OCP"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype CurrentValue
+    safetylevel ASIL-D
+
+  def signal PhaseCurrentB
+    name "Phase Current B"
+    description "Measured motor phase-B current for the FOC current loop"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype CurrentValue
+    safetylevel ASIL-D
+
+  def signal PhaseCurrentC
+    name "Phase Current C"
+    description "Measured motor phase-C current for the FOC current loop"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype CurrentValue
+    safetylevel ASIL-D
+
+  def signal VehicleSpeed
+    name "Vehicle Speed"
+    description "Vehicle speed received from the vehicle network for assist shaping"
+    owner "Vehicle Integration Team"
+    level system
+    requires ref datatype SpeedValue
+    safetylevel ASIL-B
+
+  def signal AssistTorqueCommand
+    name "Assist Torque Command"
+    description "Commanded assist torque from the assist law to the motor control"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype TorqueValue
+    safetylevel ASIL-D
+
+  def signal AssistTorqueActual
+    name "Actual Assist Torque"
+    description "Estimated/measured delivered assist torque for the independent monitor"
+    owner "Safety Team"
+    level system
+    requires ref datatype TorqueValue
+    safetylevel ASIL-D
+
+  def signal PWMOutputs
+    name "PWM Outputs"
+    description "Complementary PWM signals to the motor power stage with dead-time"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype DutyCycleValue
+    safetylevel ASIL-D
+
+  def signal ADASRequest
+    name "ADAS Steering Request"
+    description "Steering angle/torque overlay request from the ADAS domain controller"
+    owner "Control Systems Team"
+    level system
+    requires ref datatype TorqueValue
+    safetylevel ASIL-D
+
+  def signal FaultStatus
+    name "Fault Status"
+    description "Aggregated fault flags from monitoring functions"
+    owner "Safety Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel ASIL-D
+
+  def signal EPSStatus
+    name "EPS Status"
+    description "Periodic status broadcast: operating mode, assist level, derating, fault flags"
+    owner "Diagnostics Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel ASIL-B
+
+  def signal ECUTemperature
+    name "ECU Temperature"
+    description "Steering ECU power-stage/board temperature for derating"
+    owner "Thermal Team"
+    level system
+    requires ref datatype TemperatureValue
+    safetylevel ASIL-B
+
+  def signal MotorTemperature
+    name "Motor Temperature"
+    description "Assist motor winding temperature for derating and protection"
+    owner "Thermal Team"
+    level system
+    requires ref datatype TemperatureValue
+    safetylevel ASIL-B
+
+  def signal SupplyVoltage
+    name "Supply Voltage"
+    description "EPS supply rail voltage (12V or 48V variant) for under/over-voltage protection"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype VoltageValue
+    safetylevel ASIL-C
+
+  def parameter MaxAssistTorque
+    name "Maximum Assist Torque"
+    description "Upper bound on commanded assist torque for the variant"
+    owner "Safety Team"
+    level system
+    requires ref datatype TorqueValue
+    value "12"
+    unit "Nm"
+
+  def parameter FTTI_SelfSteering
+    name "FTTI — Self-Steering"
+    description "Fault tolerant time interval for the unintended-torque safety goal"
+    owner "Safety Team"
+    level system
+    requires ref datatype TorqueValue
+    value "50"
+    unit "ms"
+
+  def parameter OverCurrentThreshold
+    name "Over-Current Threshold"
+    description "Motor phase over-current trip threshold"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype CurrentValue
+    value "120"
+    unit "A"
+
+  def parameter MaxMotorTemp
+    name "Maximum Motor Temperature"
+    description "Assist motor winding temperature for forced shutdown"
+    owner "Thermal Team"
+    level system
+    requires ref datatype TemperatureValue
+    value "160"
+    unit "degC"
+
+  def parameter DeratingStartTemp
+    name "Derating Start Temperature"
+    description "Temperature at which assist derating begins"
+    owner "Thermal Team"
+    level system
+    requires ref datatype TemperatureValue
+    value "130"
+    unit "degC"
+
+  def parameter PWMFrequency
+    name "PWM Switching Frequency"
+    description "Motor power-stage PWM switching frequency"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype SpeedValue
+    value "16000"
+    unit "Hz"
+
+  def parameter DeadTime
+    name "Dead Time"
+    description "Complementary PWM dead time to prevent shoot-through"
+    owner "Power Electronics Team"
+    level system
+    requires ref datatype DutyCycleValue
+    value "500"
+    unit "ns"

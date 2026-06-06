@@ -1,0 +1,133 @@
+hdef requirementset OEMRequirements
+  name "OEM Stakeholder Requirements — Electric Power Steering"
+  description """
+    Customer (OEM) technical requirements for the Electric Power Steering system,
+    captured during ASPICE SYS.1 requirements elicitation. These are the highest-
+    level stakeholder requirements expressing vehicle-maker intent for steering
+    feel, assist performance, safety, packaging, and lifecycle. Every system-level
+    requirement (SYS.2) refines one or more of these via 'refinedfrom'.
+    """
+  owner "Customer Program Office"
+  tags "stakeholder", "OEM", "SYS.1", "elicitation", "EPS"
+  safetylevel ASIL-D
+  level product
+
+  def requirement OEM_REQ_001
+    name "Electric Steering Assist"
+    description "The EPS system SHALL provide electrically generated steering assist torque to reduce the driver's steering effort across the full vehicle operating range."
+    rationale "Core customer expectation: replace hydraulic power steering with an electric, on-demand assist system for efficiency and packaging."
+    verificationcriteria "Vehicle-level steering effort measurement demonstrates assist across 0 km/h to top speed."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement OEM_REQ_002
+    name "Speed-Dependent Steering Feel"
+    description "The EPS SHALL adapt assist level to vehicle speed, providing high assist at parking speeds and reduced assist at highway speeds for stable, connected steering feel."
+    rationale "Customer steering-feel specification for comfort at low speed and confidence at high speed."
+    verificationcriteria "Subjective and objective steering-feel evaluation at 0, 50, 100, 150 km/h against OEM feel targets."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-B
+    level product
+
+  def requirement OEM_REQ_003
+    name "Fail-Operational Manual Steering"
+    description "Upon any single EPS fault, the driver SHALL retain full mechanical steering control of the vehicle (manual steering), with assist removed in a controlled manner."
+    rationale "Safety-critical OEM requirement: loss of assist must never result in loss of steerability."
+    verificationcriteria "Fault injection on a vehicle/HIL confirms steering remains mechanically connected and controllable after assist cut-off."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement OEM_REQ_004
+    name "No Self-Steering"
+    description "The EPS SHALL NOT generate unintended assist torque that could cause the vehicle to deviate from the driver's intended path."
+    rationale "Top safety hazard from the OEM HARA: self-steering at speed. ASIL-D."
+    verificationcriteria "Fault injection confirms unintended torque stays below the safe threshold and the system reaches safe state within FTTI."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement OEM_REQ_005
+    name "Steering Performance and Bandwidth"
+    description "The EPS SHALL deliver assist with sufficient bandwidth and accuracy to meet OEM dynamic steering performance targets including evasive maneuvers."
+    rationale "Vehicle dynamics and ADAS steering interface require defined torque accuracy and response time."
+    verificationcriteria "Step-steer and frequency-response tests meet OEM bandwidth (>= 8 Hz) and torque accuracy (+/-5%) targets."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-B
+    level product
+
+  def requirement OEM_REQ_006
+    name "ADAS Steering Interface"
+    description "The EPS SHALL accept and execute steering angle/torque overlay requests from the vehicle ADAS domain (e.g., lane keeping, park assist) within defined limits."
+    rationale "OEM platform requires the EPS to act as the steering actuator for driver-assistance functions."
+    verificationcriteria "Closed-loop test with simulated ADAS requests demonstrates accurate overlay execution within authority limits."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement OEM_REQ_007
+    name "Vehicle Network Integration"
+    description "The EPS SHALL integrate with the vehicle network (CAN-FD, optionally FlexRay) for vehicle speed, status, and diagnostics per the OEM communication matrix."
+    rationale "Standard OEM E/E integration requirement."
+    verificationcriteria "Network conformance test against the OEM communication matrix and timing budget."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-B
+    level product
+
+  def requirement OEM_REQ_008
+    name "Diagnostics and Serviceability"
+    description "The EPS SHALL provide UDS-based diagnostics, fault memory, and service routines per the OEM diagnostic specification."
+    rationale "Required for production line end-of-line test, workshop service, and warranty analysis."
+    verificationcriteria "UDS diagnostic session test covering DTC read/clear, freeze frames, and routine controls."
+    reqtype stakeholder
+    status approved
+    safetylevel QM
+    level product
+
+  def requirement OEM_REQ_009
+    name "Environmental and Durability"
+    description "The EPS SHALL operate over the OEM automotive environmental envelope (temperature, vibration, ingress, EMC) for the full vehicle service life."
+    rationale "Powertrain/chassis-mounted component must survive automotive qualification."
+    verificationcriteria "Qualification per ISO 16750, IEC 60529 (IP6K9K), and CISPR 25 with functional verification."
+    reqtype stakeholder
+    status approved
+    safetylevel QM
+    level product
+
+  def requirement OEM_REQ_010
+    name "Variant Coverage"
+    description "The EPS platform SHALL cover column-assist and rack-assist topologies and Standard/Premium/Commercial assist classes from a single managed product line."
+    rationale "OEM wants one reusable platform across multiple vehicle programs to reduce cost and lead time."
+    verificationcriteria "Variant configurations build and pass verification for Standard, Premium, and Commercial variants."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product
+
+  def requirement OEM_REQ_011
+    name "Cybersecurity"
+    description "The EPS SHALL implement cybersecurity measures (secure boot, signed updates) per the OEM ISO 21434 cybersecurity requirements for premium platforms."
+    rationale "Connected steering actuator is a cybersecurity-relevant item."
+    verificationcriteria "Cybersecurity validation per the OEM TARA and ISO 21434 work products."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-B
+    level product
+
+  def requirement OEM_REQ_012
+    name "Functional Safety Compliance"
+    description "The EPS SHALL be developed in compliance with ISO 26262 to the ASIL determined by the OEM HARA (ASIL-D for unintended torque)."
+    rationale "Mandatory OEM functional-safety contractual requirement."
+    verificationcriteria "Delivery of the ISO 26262 safety case with confirmation measures and assessment."
+    reqtype stakeholder
+    status approved
+    safetylevel ASIL-D
+    level product

@@ -1,0 +1,133 @@
+use functionset EPSSystemFunctions
+use requirementset SteeringMotorRequirements
+use failureset EPSSystemFailures
+use block SteeringMotor
+use testset EPSSystemTests
+
+hdef failureset SteeringMotorFailures
+  name "Steering Motor Subsystem FMEA"
+  description """
+    Failure Mode and Effects Analysis for the SteeringMotor subsystem. Covers
+    PMSM and power-stage hardware failure modes — phase-to-phase short,
+    open-phase, bearing seizure, and permanent-magnet demagnetisation — and
+    their propagation to system-level safety effects. Failure rates reference
+    IEC 61508 / SN 29500 component models for automotive power electronics.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level subsystem
+  timingreference ms
+  occursin ref block SteeringMotor
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "motor", "PMSM", "power-stage", "ASIL-D"
+
+  def failuremode FM_MOT_PhaseShort
+    name "Phase-to-Phase Winding Short"
+    description """
+      Inter-turn or phase-to-phase short circuit in the PMSM stator winding
+      or at the power-stage terminals. Creates an uncontrolled circulating
+      current path that generates torque without a PWM command, producing
+      unintended self-steering assist torque. Can also cause thermal runaway
+      in the affected winding.
+    """
+    owner "Reliability Engineering"
+    failurerate 3.0e-8
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 5
+    faulttolerancetime 50
+    propagationdelay 2
+    recoverytime 200
+    effects ref failuremode FM_SYS_SelfSteering within 5
+    detectedby ref function OverCurrentProtection within 5
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement MOT_REQ_002
+    allocatedto ref block SteeringMotor
+
+  def failuremode FM_MOT_OpenPhase
+    name "Open Phase — Winding or Connection Break"
+    description """
+      Open circuit in one PMSM stator phase winding or in the bus-bar /
+      connector between the power stage and the motor. Loss of one active
+      phase reduces available torque to roughly 50% of rated, introduces
+      high torque ripple at twice the electrical frequency, and results in
+      abrupt, unexpected reduction of steering assist.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-8
+    severity 7
+    occurrence 2
+    detectability 4
+    actionpriority medium
+    safetylevel ASIL-C
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 200
+    effects ref failuremode FM_SYS_LossOfAssist within 20
+    detectedby ref function FaultManagement within 20
+    mitigatedby ref function SafeStateTransition within 80
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement MOT_REQ_001
+    allocatedto ref block SteeringMotor
+
+  def failuremode FM_MOT_BearingSeize
+    name "Motor Bearing Seizure"
+    description """
+      Seizure or severe degradation of the PMSM rotor bearing due to fatigue,
+      lubrication failure, or contamination ingress. The rotor locks against
+      the stator, coupling the motor shaft rigidly to the steering column and
+      preventing normal manual steering. Creates a steering lock / high-
+      resistance condition.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-8
+    severity 10
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 300
+    effects ref failuremode FM_SYS_SteeringLock within 20
+    detectedby ref function FaultManagement within 20
+    mitigatedby ref function SafeStateTransition within 80
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement MOT_REQ_001
+    allocatedto ref block SteeringMotor
+
+  def failuremode FM_MOT_DemagPMSM
+    name "Permanent Magnet Partial Demagnetisation"
+    description """
+      Partial irreversible demagnetisation of one or more rotor permanent-magnet
+      poles due to excessive winding current (over-current event), operating above
+      the maximum magnet temperature, or cumulative thermal-cycling degradation.
+      Reduces the motor torque constant Kt, causing the FOC current loop to
+      under-deliver assist torque for a given current command; manifests as a
+      gradual reduction in maximum assist and possible asymmetric torque ripple.
+      Below the detection threshold of the torque monitor until degradation
+      exceeds approximately 10% of rated Kt.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-9
+    severity 6
+    occurrence 1
+    detectability 6
+    actionpriority medium
+    safetylevel ASIL-B
+    faultdetectiontime 50
+    faulttolerancetime 500
+    propagationdelay 20
+    recoverytime 0
+    effects ref failuremode FM_SYS_LossOfAssist within 50
+    detectedby ref function FaultManagement within 50
+    mitigatedby ref function SafeStateTransition within 200
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement MOT_REQ_001
+    allocatedto ref block SteeringMotor

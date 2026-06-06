@@ -1,0 +1,35 @@
+use block MotorControlUnit
+use interfaceset MotorControlUnitInterfaces
+
+hdef block MCU_ControlBoard
+  name """Steering ECU Control Board"""
+  description """
+    The control-board hardware of the steering ECU: ASIL-D lockstep microcontroller,
+    ECC memory, independent windowed watchdog, redundant ADC front-ends for torque/
+    angle/current, gate-driver pre-stage, and the hardware safe-state path that
+    disables the motor independent of software.
+  """
+  owner """ECU Hardware Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "hardware", "control-board", "MCU", "lockstep", "watchdog"
+  needs ref signal GateCommand
+  provides ref signal MCUHealth
+  provides ref operation WatchdogHandshake
+  decomposedfrom ref block MotorControlUnit
+
+  def characteristic SupplyCurrent
+    name """Board Quiescent Current"""
+    description """ECU board current draw in standby"""
+    chartype significant
+    unit """mA"""
+    nominalvalue """80.0"""
+    upperlimit """120.0"""
+    lowerlimit """40.0"""
+    tolerance """10.0"""
+    controlmethod """Bench current measurement"""
+    measuringequipment """Calibrated source-meter"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-MCU-HW-001"""

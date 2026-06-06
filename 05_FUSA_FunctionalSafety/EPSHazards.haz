@@ -1,0 +1,155 @@
+use functionset EPSSystemFunctions
+use featureset EPSFeatures
+
+hdef hazardanalysis EPSHazards
+  name "Electric Power Steering Hazard Analysis (HARA)"
+  description """
+    Hazard analysis and risk assessment for the EPS per ISO 26262 Part 3 Clause 6.
+    Identifies steering hazards, rates severity/exposure/controllability per driving
+    situation, and determines the ASIL for each. The dominant hazards are unintended
+    (self-) steering and reversed assist at speed, both ASIL-D.
+    """
+  owner "Functional Safety Team"
+  tags "ISO-26262", "HARA", "hazard-analysis", "ASIL"
+  iso26262part "Part 3 - Hazard Analysis and Risk Assessment"
+  assessmentdate "2026-06-06"
+
+  def hazard H01_SelfSteering
+    name "Unintended Steering Assist (Self-Steering)"
+    description """
+      The EPS applies assist torque not requested by the driver, steering the vehicle
+      off the intended path. Caused by control fault, sensor corruption, or motor
+      drive fault producing torque without driver demand.
+      """
+    hazardclass "Lateral Motion — Unintended Steering"
+    severity S3
+    exposure E4
+    controllability C3
+    malfunctionof ref function AssistTorqueControl
+    affects ref feature AssistMotorControl
+
+    def situation S01_Highway
+      name "Self-Steering on Highway"
+      description "Unintended steering input at highway speed in traffic"
+      speed "100-160 km/h"
+      environment "Highway, multi-lane, mixed traffic"
+      trafficdensity high
+      severity S3
+      exposure E4
+      controllability C3
+      maxacceptabledelay "50ms"
+      nominalresponsetime "10ms"
+
+    def situation S02_CountryRoad
+      name "Self-Steering on Country Road"
+      description "Unintended steering toward oncoming lane on a two-lane road"
+      speed "60-100 km/h"
+      environment "Rural two-lane road, oncoming traffic"
+      trafficdensity medium
+      severity S3
+      exposure E3
+      controllability C3
+      maxacceptabledelay "50ms"
+      nominalresponsetime "10ms"
+
+  def hazard H02_ReversedAssist
+    name "Reversed Assist Direction"
+    description """
+      The EPS applies assist in the opposite direction to driver demand, dramatically
+      increasing steering effort or fighting the driver. Caused by inverted control
+      sign, position-sensor polarity fault, or current-loop sign error.
+      """
+    hazardclass "Lateral Motion — Opposing Steering"
+    severity S3
+    exposure E4
+    controllability C3
+    malfunctionof ref function FieldOrientedControl
+    affects ref feature AssistMotorControl
+
+    def situation S03_Highway
+      name "Reversed Assist on Highway"
+      description "Assist fights driver during a highway lane change"
+      speed "100-160 km/h"
+      environment "Highway, lane change"
+      trafficdensity high
+      severity S3
+      exposure E4
+      controllability C3
+      maxacceptabledelay "50ms"
+      nominalresponsetime "10ms"
+
+  def hazard H03_ExcessiveAssist
+    name "Excessive Assist Torque"
+    description """
+      The EPS applies more assist than commanded, making the steering over-sensitive
+      and causing path overshoot. Caused by assist-gain fault or torque-loop saturation.
+      """
+    hazardclass "Lateral Motion — Over-Assist"
+    severity S3
+    exposure E4
+    controllability C2
+    malfunctionof ref function AssistTorqueControl
+    affects ref feature AssistMotorControl
+
+    def situation S04_Highway
+      name "Over-Assist on Highway"
+      description "Over-sensitive steering at highway speed causing overshoot"
+      speed "100-160 km/h"
+      environment "Highway"
+      trafficdensity high
+      severity S3
+      exposure E4
+      controllability C2
+      maxacceptabledelay "100ms"
+      nominalresponsetime "20ms"
+
+  def hazard H04_LossOfAssist
+    name "Sudden Loss of Steering Assist"
+    description """
+      Steering assist is lost abruptly, sharply increasing steering effort. The vehicle
+      remains steerable manually but the abrupt change can surprise the driver. Caused
+      by power-stage fault, open motor phase, or supply loss.
+      """
+    hazardclass "Lateral Motion — Loss of Assist"
+    severity S2
+    exposure E4
+    controllability C2
+    malfunctionof ref function AssistTorqueControl
+    affects ref feature AssistMotorControl
+
+    def situation S05_Cornering
+      name "Loss of Assist While Cornering"
+      description "Assist lost mid-corner at moderate speed"
+      speed "40-80 km/h"
+      environment "Curved road"
+      trafficdensity medium
+      severity S2
+      exposure E4
+      controllability C2
+      maxacceptabledelay "500ms"
+      nominalresponsetime "100ms"
+
+  def hazard H05_SteeringLock
+    name "Steering Resistance / Lock"
+    description """
+      The assist mechanism resists or blocks steering motion (motor seize, gear jam),
+      preventing the driver from steering. Highest-criticality mechanical hazard.
+      """
+    hazardclass "Lateral Motion — Steering Blocked"
+    severity S3
+    exposure E3
+    controllability C3
+    malfunctionof ref function SafeStateTransition
+    affects ref feature MechanicalAssist
+
+    def situation S06_Maneuver
+      name "Steering Lock During Maneuver"
+      description "Steering blocked while negotiating a curve or junction"
+      speed "30-90 km/h"
+      environment "Urban/rural maneuver"
+      trafficdensity medium
+      severity S3
+      exposure E3
+      controllability C3
+      maxacceptabledelay "100ms"
+      nominalresponsetime "20ms"

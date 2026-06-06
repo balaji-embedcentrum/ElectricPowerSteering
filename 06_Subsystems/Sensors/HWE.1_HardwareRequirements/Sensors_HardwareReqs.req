@@ -1,0 +1,55 @@
+use requirementset SensorsRequirements
+use functionset EPSSystemFunctions
+use block Sensors_Resolver
+use block Sensors_CurrentSensor
+
+hdef requirementset Sensors_HardwareReqs
+  name "Sensors Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the Sensors resolver and current-sensor elements,
+    refining the Sensors subsystem requirements per ASPICE HWE.1. Requirements
+    are allocated to Sensors_Resolver and Sensors_CurrentSensor respectively.
+    """
+  owner "Sensing Team"
+  safetylevel ASIL-D
+  level component
+  tags "sensors", "hardware-requirements", "HWE.1", "resolver", "shunt"
+
+  def requirement SENS_HWREQ_001
+    name "Resolver Angular Accuracy and RDC Resolution"
+    description "The resolver element SHALL provide an angular position signal that, after RDC conversion at >= 10-bit resolution, yields an absolute electrical angle accuracy of +/-1.0 deg (electrical) over -40 degC to +125 degC and supply voltage 9 V to 16 V."
+    rationale "Directly supports SENS_REQ_001; 10-bit resolution gives 0.352 deg LSB, which bounds the systematic quantisation contribution to the total 1.0 deg accuracy budget."
+    verificationcriteria "Characterisation test: rotate reference servo 0 to 360 deg electrical; measure RDC output error against encoder reference at temperature and voltage corners."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement SENS_REQ_001
+    implements ref function MotorPositionSensing
+    allocatedto ref block Sensors_Resolver
+
+  def requirement SENS_HWREQ_002
+    name "Phase Current Shunt Resistance Tolerance"
+    description "Each inline phase-current shunt resistor SHALL have a resistance of 0.5 mOhm +/-0.5 % (50 ppm/K TCR) and a continuous current rating of >= 150 A to ensure gain error contribution < 1 % across the operating temperature range."
+    rationale "Directly supports SENS_REQ_002; a 0.5 % resistor tolerance bounds the hardware contribution to the 2 % total gain error budget, leaving margin for ADC and amplifier errors."
+    verificationcriteria "Component characterisation: measure 10 samples per batch for resistance and TCR at -40/25/125 degC; verify all within spec."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement SENS_REQ_002
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors_CurrentSensor
+
+  def requirement SENS_HWREQ_003
+    name "NTC Thermistor Thermal Response"
+    description "The motor-winding NTC thermistor SHALL have a nominal resistance of 10 kOhm at 25 degC (B25/85 = 3950 K), a thermal time constant of <= 5 s in motor winding epoxy, and a measurement range of -40 degC to +180 degC."
+    rationale "Supports SENS_REQ_004; a 5 s thermal time constant ensures the software temperature reading tracks rapid winding heating during a locked-rotor event within the 500 ms FTTI budget for FM_SENS_TempSensorFault."
+    verificationcriteria "Thermal characterisation: step thermistor from 25 degC to 150 degC in winding-epoxy coupon; verify output reaches 90 % of final value within 5 s."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement SENS_REQ_004
+    implements ref function PhaseCurrentSensing
+    allocatedto ref block Sensors_CurrentSensor

@@ -1,0 +1,107 @@
+use functionset EPSSystemFunctions
+use block MotorControlUnit
+
+hdef statemachine EPSOperatingStates
+  name "EPS Operating State Machine"
+  description """
+    System operating-state machine for the EPS, from power-on self-test through normal
+    assist to derating, fault, and the safe state (assist removed, manual steering).
+    ASIL-D rated with defined FTTI compliance on the transition into the safe state.
+    """
+  owner "Control Systems Team"
+  safetylevel ASIL-D
+  status approved
+  allocatedto ref block MotorControlUnit
+  implements ref function SafeStateTransition
+
+  def state Init
+    name "Initialization / POST"
+    description "Power-on self-test: CPU, memory, ADC, sensor and safety-path checks, network handshake"
+    owner "Control Systems Team"
+    status implemented
+    initialstate true
+
+  def state Standby
+    name "Standby"
+    description "Initialized and ready; motor de-energized; waiting for valid driver/vehicle conditions"
+    owner "Control Systems Team"
+    status implemented
+
+  def state Assist
+    name "Active Assist"
+    description "Normal operation: computing and delivering speed-adaptive assist with full monitoring"
+    owner "Control Systems Team"
+    status implemented
+
+  def state Derate
+    name "Derated Assist"
+    description "Reduced assist due to thermal or supply limits; driver warned via status"
+    owner "Control Systems Team"
+    status implemented
+
+  def state Fault
+    name "Fault Detected"
+    description "Safety-relevant fault active; fault classified and logged; safe-state transition armed"
+    owner "Safety Team"
+    status implemented
+
+  def state SafeState
+    name "Safe State — Manual Steering"
+    description "Motor de-energized, active short-circuit/freewheel engaged; driver retains manual steering"
+    owner "Safety Team"
+    status implemented
+    endstate true
+
+  def transition PostComplete
+    name "Self-Test Complete"
+    description "POST passed and subsystems ready"
+    from ref state Init
+    to ref state Standby
+    condition "POST_passed AND sensors_plausible AND network_ok"
+
+  def transition EnableAssist
+    name "Enable Assist"
+    description "Valid conditions to begin delivering assist"
+    from ref state Standby
+    to ref state Assist
+    condition "ignition_on AND supply_in_range AND no_active_faults"
+    call ref function AssistTorqueControl
+
+  def transition ThermalDerate
+    name "Enter Derating"
+    description "ECU/motor temperature exceeds the derating threshold"
+    from ref state Assist
+    to ref state Derate
+    condition "temperature > DeratingStartTemp"
+    call ref function OverTemperatureProtection
+
+  def transition DerateRecover
+    name "Exit Derating"
+    description "Temperature falls below the threshold with hysteresis"
+    from ref state Derate
+    to ref state Assist
+    condition "temperature < (DeratingStartTemp - hysteresis)"
+
+  def transition FaultDetected
+    name "Fault Detected"
+    description "A safety-relevant fault is detected by any monitor"
+    from ref state Assist
+    to ref state Fault
+    condition "safety_fault_detected"
+    call ref function FaultManagement
+
+  def transition DerateFault
+    name "Fault During Derating"
+    description "Fault detected while derating"
+    from ref state Derate
+    to ref state Fault
+    condition "safety_fault_detected"
+    call ref function FaultManagement
+
+  def transition EnterSafeState
+    name "Enter Safe State"
+    description "Remove assist within the FTTI, retaining manual steering"
+    from ref state Fault
+    to ref state SafeState
+    condition "FTTI_elapsed OR fault_confirmed"
+    call ref function SafeStateTransition

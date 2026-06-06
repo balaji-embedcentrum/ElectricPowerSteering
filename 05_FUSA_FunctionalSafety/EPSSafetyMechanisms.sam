@@ -1,0 +1,131 @@
+use requirementset EPSSystemRequirements
+use hazardanalysis EPSHazards
+use functionset EPSSystemFunctions
+use failureset TorqueAngleSensorFailures
+use failureset SensorsFailures
+use failureset MotorControlUnitFailures
+use failureset SteeringMotorFailures
+use testset EPSSystemTests
+
+hdef safetymechanismset EPSSafetyMechanisms
+  name "Electric Power Steering Safety Mechanisms"
+  description """
+    Safety mechanisms realizing the EPS safety goals per ISO 26262 Part 4. Implements
+    the E-Gas 3-level monitoring concept: level-1 assist control, level-2 independent
+    torque monitor, level-3 hardware watchdog and safe-state path, plus sensor
+    redundancy and protection mechanisms.
+    """
+  owner "Safety Mechanisms Team"
+  tags "ISO-26262", "safety-mechanisms", "E-Gas", "ASIL-D"
+  iso26262part "Part 4 - Safety Mechanisms"
+  safetylevel ASIL-D
+
+  def safetymechanism SM_DualTorqueSensor
+    name "Dual-Redundant Torque/Angle Sensing"
+    description "Two independent torque/angle channels cross-compared for plausibility to detect sensor faults."
+    mechanismtype redundancy
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99%"
+    detectiontime "5ms"
+    reactiontime "20ms"
+    satisfies ref requirement SYS_REQ_010
+    mitigates ref hazard H01_SelfSteering
+    allocatedto ref block TorqueAngleSensor
+    implementedby ref function TorqueSensorProcessing
+    detects ref failuremode FM_TAS_ChannelMismatch
+    verifiedby ref testcase TC_SYS_002
+
+  def safetymechanism SM_TorqueMonitor
+    name "Independent Assist Torque Monitor"
+    description "Level-2 independent monitor verifying actual assist torque against a safe envelope derived from driver torque and speed; requests safe state on violation."
+    mechanismtype monitoring
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99%"
+    detectiontime "10ms"
+    reactiontime "40ms"
+    satisfies ref requirement SYS_REQ_005
+    satisfies ref requirement SYS_REQ_008
+    satisfies ref requirement SYS_REQ_009
+    mitigates ref hazard H01_SelfSteering
+    mitigates ref hazard H02_ReversedAssist
+    mitigates ref hazard H03_ExcessiveAssist
+    allocatedto ref block MotorControlUnit
+    implementedby ref function AssistTorqueMonitor
+    detects ref failuremode FM_MCU_TorqueRunaway
+    verifiedby ref testcase TC_SYS_001
+
+  def safetymechanism SM_Watchdog
+    name "Windowed Hardware Watchdog"
+    description "Level-3 windowed watchdog with question/answer challenge; triggers the hardware safe-state path on software hang or missed kick."
+    mechanismtype monitoring
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99%"
+    detectiontime "10ms"
+    reactiontime "20ms"
+    satisfies ref requirement SYS_REQ_006
+    mitigates ref hazard H01_SelfSteering
+    allocatedto ref block MotorControlUnit
+    implementedby ref function FaultManagement
+    detects ref failuremode FM_MCU_WatchdogTimeout
+    verifiedby ref testcase TC_SYS_003
+
+  def safetymechanism SM_SafeStatePath
+    name "Hardware Safe-State Path"
+    description "Independent hardware path that de-energizes the motor and engages active short-circuit / freewheel, guaranteeing assist removal and manual steering within the FTTI."
+    mechanismtype degradation
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99.9%"
+    detectiontime "1ms"
+    reactiontime "20ms"
+    satisfies ref requirement SYS_REQ_006
+    satisfies ref requirement SYS_REQ_007
+    mitigates ref hazard H04_LossOfAssist
+    mitigates ref hazard H05_SteeringLock
+    allocatedto ref block MotorControlUnit
+    implementedby ref function SafeStateTransition
+    verifiedby ref testcase TC_SYS_004
+
+  def safetymechanism SM_OverCurrentTrip
+    name "Hardware Over-Current Trip"
+    description "Comparator-based motor phase over-current trip that disables the power stage within 100 us, bounding assist torque and protecting the motor/power stage."
+    mechanismtype monitoring
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99%"
+    detectiontime "50us"
+    reactiontime "100us"
+    satisfies ref requirement SYS_REQ_011
+    mitigates ref hazard H03_ExcessiveAssist
+    allocatedto ref block SteeringMotor
+    implementedby ref function OverCurrentProtection
+    detects ref failuremode FM_MOT_PhaseShort
+    verifiedby ref testcase TC_SYS_005
+
+  def safetymechanism SM_SensorPlausibility
+    name "Sensor Plausibility Check"
+    description "Range, rate, and cross-signal plausibility checking of torque, angle, position, and current signals to detect sensor corruption."
+    mechanismtype diagnostic
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "95%"
+    detectiontime "10ms"
+    reactiontime "40ms"
+    satisfies ref requirement SYS_REQ_010
+    mitigates ref hazard H02_ReversedAssist
+    allocatedto ref block MotorControlUnit
+    implementedby ref function FaultManagement
+    detects ref failuremode FM_SENS_ResolverFault
+    verifiedby ref testcase TC_SYS_002
+
+  def safetymechanism SM_ECCMemory
+    name "ECC-Protected Safety Memory"
+    description "Error-correcting code on safety-critical RAM/ROM detects and corrects memory corruption of calibration and fault data."
+    mechanismtype diagnostic
+    safetylevel ASIL-D
+    safetymechanismeffectiveness "99%"
+    detectiontime "1ms"
+    reactiontime "10ms"
+    satisfies ref requirement SYS_REQ_005
+    allocatedto ref block MotorControlUnit
+    implementedby ref function FaultManagement
+    detects ref failuremode FM_MCU_MemoryCorruption
+    verifiedby ref testcase TC_SYS_003
+    when ref config c_ECCMemory

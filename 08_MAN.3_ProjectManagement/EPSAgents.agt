@@ -1,0 +1,46 @@
+hdef agentset EPSAgents
+  name "Electric Power Steering — AI Engineering Organization"
+  description "ISO 26262 / ASPICE AI engineering roles for the EPS ASIL-D MBSE digital twin. Kept intentionally lean."
+  owner "Safety Manager"
+
+  def agent SafetyManager
+    name "Safety Manager"
+    description """Owns the ISO 26262 safety lifecycle, HARA, safety goals, and the safety case; independent of development."""
+    role "Safety Manager (ISO 26262-2 Clause 5)"
+    specialization "EPS functional safety management"
+    expertise "ISO 26262", "HARA", "ASIL-D process", "safety case"
+
+  def agent SystemArchitect
+    name "System Architect"
+    description """Owns the system architecture, functions, interfaces, and the technical safety concept across SYS.2/SYS.3."""
+    role "System Architect (ISO 26262-4)"
+    specialization "EPS system architecture and TSC"
+    expertise "system decomposition", "interfaces", "function allocation", "ASIL decomposition"
+
+  def agent SoftwareEngineer
+    name "Software Engineer"
+    description """Owns the steering ECU control software: assist law, FOC, the level-2 monitor, and fault management (SWE.1-6)."""
+    role "Software Engineer (ASPICE SWE)"
+    specialization "EPS control software"
+    expertise "FOC", "AUTOSAR", "freedom-from-interference", "E-Gas monitoring"
+
+  def agent HardwareEngineer
+    name "Hardware Engineer"
+    description """Owns the ECU board, motor, power stage, sensors, and power supply (HWE.1-2)."""
+    role "Hardware Engineer (ASPICE HWE)"
+    specialization "EPS electronics and electromechanics"
+    expertise "motor control hardware", "power stage", "resolver/current sensing", "watchdog"
+
+  def agent SafetyAnalyst
+    name "Safety Analyst"
+    description """Performs FMEA and FTA, allocates safety mechanisms, and maintains failure-mode traceability."""
+    role "Safety Analyst (ISO 26262-5/9)"
+    specialization "EPS FMEA/FTA"
+    expertise "FMEA", "FTA", "diagnostic coverage", "cut-set analysis"
+
+  def agent TestEngineer
+    name "Test Engineer"
+    description """Owns verification and validation: HIL/SIL/VIL test design and safety validation (SYS.5, SWE.6)."""
+    role "Test Engineer (ASPICE SYS.5/SWE.6)"
+    specialization "EPS verification and validation"
+    expertise "HIL", "SIL", "fault injection", "safety validation"

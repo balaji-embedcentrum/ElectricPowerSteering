@@ -1,0 +1,101 @@
+use featureset EPSFeatures
+use variantset EPS_Premium
+
+hdef configset EPSFeatures_Config
+  name "EPS Configuration Set"
+  description "Auto-generated configuration from EPS_Premium.vml variant model selections"
+  owner "Product Engineering"
+  generatedfrom ref variantset EPS_Premium
+  generatedat "2026-06-06T10:00:00.000Z"
+  tags "variant", "config", "auto-generated", "premium"
+
+  def config c_CoreSubsystems 1
+    basedon ref feature CoreSubsystems
+  def config c_TorqueAngleSensing 1
+    basedon ref feature TorqueAngleSensing
+  def config c_AssistMotorControl 1
+    basedon ref feature AssistMotorControl
+  def config c_MotorType 1
+    basedon ref feature MotorType
+  def config c_PMSMMotor 1
+    basedon ref feature PMSMMotor
+  def config c_BLDCMotor 0
+    basedon ref feature BLDCMotor
+  def config c_FieldOrientedControl 1
+    basedon ref feature FieldOrientedControl
+  def config c_SpeedAdaptiveAssist 1
+    basedon ref feature SpeedAdaptiveAssist
+  def config c_ReturnToCenter 1
+    basedon ref feature ReturnToCenter
+  def config c_ActiveDamping 1
+    basedon ref feature ActiveDamping
+  def config c_MechanicalAssist 1
+    basedon ref feature MechanicalAssist
+  def config c_AssistTopology 1
+    basedon ref feature AssistTopology
+  def config c_ColumnAssist 0
+    basedon ref feature ColumnAssist
+  def config c_RackAssist 1
+    basedon ref feature RackAssist
+  def config c_SafetySystem 1
+    basedon ref feature SafetySystem
+  def config c_SensorPlausibility 1
+    basedon ref feature SensorPlausibility
+  def config c_TorqueMonitor 1
+    basedon ref feature TorqueMonitor
+  def config c_Watchdog 1
+    basedon ref feature Watchdog
+  def config c_SafeStateControl 1
+    basedon ref feature SafeStateControl
+  def config c_ECCMemory 1
+    basedon ref feature ECCMemory
+  def config c_PerformanceVariants 1
+    basedon ref feature PerformanceVariants
+  def config c_AssistForceClass 1
+    basedon ref feature AssistForceClass
+  def config c_ForceStandard 0
+    basedon ref feature ForceStandard
+  def config c_ForcePremium 1
+    basedon ref feature ForcePremium
+  def config c_ForceCommercial 0
+    basedon ref feature ForceCommercial
+  def config c_SupplyVoltage 1
+    basedon ref feature SupplyVoltage
+  def config c_Supply12V 0
+    basedon ref feature Supply12V
+  def config c_Supply48V 1
+    basedon ref feature Supply48V
+  def config c_SafetyProtections 1
+    basedon ref feature SafetyProtections
+  def config c_OverCurrentProtection 1
+    basedon ref feature OverCurrentProtection
+  def config c_OverTemperatureProtection 1
+    basedon ref feature OverTemperatureProtection
+  def config c_OverVoltageProtection 1
+    basedon ref feature OverVoltageProtection
+  def config c_LossOfAssistDetection 1
+    basedon ref feature LossOfAssistDetection
+  def config c_Diagnostics 1
+    basedon ref feature Diagnostics
+  def config c_FaultLogging 1
+    basedon ref feature FaultLogging
+  def config c_LiveMonitoring 1
+    basedon ref feature LiveMonitoring
+  def config c_Prognostics 1
+    basedon ref feature Prognostics
+  def config c_CommInterfaces 1
+    basedon ref feature CommInterfaces
+  def config c_CANInterface 1
+    basedon ref feature CANInterface
+  def config c_FlexRayInterface 1
+    basedon ref feature FlexRayInterface
+  def config c_Cybersecurity 1
+    basedon ref feature Cybersecurity
+  def config c_SecureBoot 1
+    basedon ref feature SecureBoot
+  def config c_SecureUpdate 1
+    basedon ref feature SecureUpdate
+
+// This file was auto-generated from EPS_Premium.vml
+// Configuration values: 1 = enabled, 0 = disabled
+// Do not edit manually - regenerate from variant model instead

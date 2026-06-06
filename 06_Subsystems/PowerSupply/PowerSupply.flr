@@ -1,0 +1,100 @@
+use functionset EPSSystemFunctions
+use requirementset PowerSupplyRequirements
+use failureset EPSSystemFailures
+use block PowerSupply
+use testset EPSSystemTests
+
+hdef failureset PowerSupplyFailures
+  name "Power Supply Subsystem FMEA"
+  description """
+    Failure Mode and Effects Analysis for the EPS Power Supply subsystem.
+    Covers under-voltage, over-voltage, and regulator failure modes and their
+    propagation to the system-level Loss-of-Assist failure. Compliant with
+    ISO 26262 FMEA methodology at ASIL-C integrity level.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-C
+  level subsystem
+  timingreference ms
+  occursin ref block PowerSupply
+  propagateto ref failureset EPSSystemFailures
+  tags "FMEA", "PSU", "power-supply", "ASIL-C", "LV124"
+
+  def failuremode FM_PSU_UnderVoltage
+    name "Supply Under-Voltage"
+    description """
+      The vehicle supply voltage drops below the minimum operating threshold
+      (< 9V on the 12V rail) due to battery depletion, high cranking load, or
+      wiring resistance, causing regulated output rails to collapse and assist
+      to be lost.
+    """
+    owner "Reliability Engineering"
+    failurerate 3.0e-7
+    severity 7
+    occurrence 4
+    detectability 2
+    actionpriority medium
+    safetylevel ASIL-C
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 20
+    recoverytime 200
+    effects ref failuremode FM_SYS_LossOfAssist within 50
+    detectedby ref function OverVoltageProtection within 20
+    mitigatedby ref function SafeStateTransition within 80
+    testedby ref testcase TC_SYS_006
+    derivedfrom ref requirement PSU_REQ_001
+    allocatedto ref block PowerSupply
+
+  def failuremode FM_PSU_RegulatorFail
+    name "Voltage Regulator Failure"
+    description """
+      The PSU_Regulator buck/boost converter fails to maintain regulated output
+      (5V, 3.3V, or 12V gate-drive rail) due to switch MOSFET failure, inductor
+      saturation, or control-IC fault, causing loss of MCU power or gate-drive
+      supply and therefore loss of assist.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-7
+    severity 7
+    occurrence 2
+    detectability 3
+    actionpriority medium
+    safetylevel ASIL-C
+    faultdetectiontime 10
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 500
+    effects ref failuremode FM_SYS_LossOfAssist within 50
+    detectedby ref function FaultManagement within 10
+    mitigatedby ref function SafeStateTransition within 80
+    testedby ref testcase TC_SYS_006
+    derivedfrom ref requirement PSU_REQ_004
+    allocatedto ref block PowerSupply
+
+  def failuremode FM_PSU_OverVoltage
+    name "Supply Over-Voltage / Load-Dump"
+    description """
+      The vehicle supply voltage rises above the maximum operating threshold
+      (> 16V on the 12V rail) due to a load-dump transient, alternator fault,
+      or 48V-to-12V isolation breakdown. If the TVS clamp fails to limit the
+      transient, downstream ICs may be damaged, causing potential latent faults
+      or immediate loss of the ECU.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-7
+    severity 8
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-C
+    faultdetectiontime 5
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 500
+    effects ref failuremode FM_SYS_LossOfAssist within 50
+    detectedby ref function OverVoltageProtection within 5
+    mitigatedby ref function SafeStateTransition within 40
+    testedby ref testcase TC_SYS_006
+    derivedfrom ref requirement PSU_REQ_002
+    allocatedto ref block PowerSupply

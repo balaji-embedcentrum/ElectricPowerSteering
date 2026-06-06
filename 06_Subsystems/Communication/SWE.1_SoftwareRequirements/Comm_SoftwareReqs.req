@@ -1,0 +1,71 @@
+use requirementset CommunicationRequirements
+use block Comm_Stack
+
+hdef requirementset Comm_SoftwareReqs
+  name "Communication Software Requirements (SWE.1)"
+  description """
+    Software requirements for the EPS Communication subsystem stack, refining the
+    Communication subsystem requirements per ASPICE SWE.1. Allocated to the
+    Comm_Stack software component block.
+    """
+  owner "Communication Software Team"
+  safetylevel ASIL-B
+  level module
+  tags "communication", "software-requirements", "SWE.1", "CAN-FD", "UDS"
+
+  def requirement COM_SWREQ_001
+    name "CAN-FD Protocol Stack and Message Scheduling"
+    description """
+      The communication software SHALL implement a CAN-FD protocol stack compliant
+      with ISO 11898-1:2015, scheduling the EPS_Status transmit frame every 10 ms
+      (+/-1 ms jitter), parsing the VehicleSpeed and ADASRequest receive frames, and
+      routing their payloads to the system signal layer within 5 ms of frame arrival.
+      The stack SHALL enforce bit-rate switching (500 kbit/s arbitration / 5 Mbit/s
+      data) and transceiver-delay compensation per the OEM bit-timing specification.
+    """
+    rationale "Realizes the CAN-FD scheduling and latency requirements of COM_REQ_001 in software."
+    verificationcriteria "CAN analyser confirms cycle time, jitter, and signal routing latency at nominal and high bus load (80%)."
+    reqtype software
+    status approved
+    safetylevel ASIL-B
+    level module
+    refinedfrom ref requirement COM_REQ_001
+    allocatedto ref block Comm_Stack
+
+  def requirement COM_SWREQ_002
+    name "Bus-Off Handling and Recovery Automaton"
+    description """
+      The communication software SHALL implement an ISO 11898-1 bus-off recovery
+      automaton that: (1) detects bus-off within 1 ms via transceiver status polling,
+      (2) waits 128 x 11 recessive bits before re-enabling the controller,
+      (3) retries up to 3 times with exponential back-off (200 ms / 400 ms / 800 ms),
+      (4) after 3 failures sets a persistent Bus-Off DTC and asserts the fault flag
+      to FaultManagement via the EPSStatus signal.
+    """
+    rationale "Realizes the bus-off fault detection, recovery, and escalation requirement of COM_REQ_002."
+    verificationcriteria "Fault injection: inject dominant stuffing; confirm automaton state transitions, DTC setting, and fault flag timing in software trace."
+    reqtype software
+    status approved
+    safetylevel ASIL-B
+    level module
+    refinedfrom ref requirement COM_REQ_002
+    allocatedto ref block Comm_Stack
+
+  def requirement COM_SWREQ_003
+    name "UDS Service Dispatcher and NV DTC Storage"
+    description """
+      The communication software SHALL implement a UDS service dispatcher handling
+      services 0x10, 0x11, 0x14, 0x19, 0x22, 0x31, and 0x34 per ISO 14229-1 with
+      a P2 server response time <= 50 ms. DTC records SHALL be written to NV memory
+      with freeze-frame data (VehicleSpeed, ECUTemperature, FaultStatus, timestamp)
+      on each confirmed fault event. DTC data SHALL survive power cycles and SHALL be
+      accessible via service 0x19 (ReadDTCInformation) in all non-locked sessions.
+    """
+    rationale "Realizes the UDS diagnostics requirement of COM_REQ_003; traceability to ISO 14229-1."
+    verificationcriteria "UDS session test: confirm each service positive/negative response; power-cycle and verify DTC persistence; measure P2 timing."
+    reqtype software
+    status approved
+    safetylevel QM
+    level module
+    refinedfrom ref requirement COM_REQ_003
+    allocatedto ref block Comm_Stack

@@ -1,0 +1,52 @@
+use requirementset TorqueAngleSensorRequirements
+use block TAS_SignalProcessing
+
+hdef requirementset TAS_SoftwareReqs
+  name "Torque/Angle Sensor Software Requirements (SWE.1)"
+  description """
+    Software requirements for the TAS signal-processing element, refining the
+    TorqueAngleSensor subsystem requirements per ASPICE SWE.1. Allocated to the
+    TAS_SignalProcessing block. Covers the SPI acquisition task, the dual-channel
+    plausibility algorithm, the digital filter chain, and the offset-compensation
+    and fault-reporting functions.
+    """
+  owner "Sensing Software Team"
+  safetylevel ASIL-D
+  level module
+  tags "TAS", "software-requirements", "SWE.1", "signal-processing"
+
+  def requirement TAS_SWREQ_001
+    name "SPI Frame Acquisition and CRC Verification"
+    description "The software SHALL acquire SPI frames from both Channel A and Channel B sensor ASICs every 1 ms, verify the CRC-8 of each frame, and discard any frame with a CRC mismatch, flagging a channel fault."
+    rationale "Ensures data integrity on the digital bus between sensor ASIC and processor; refines the latency and channel-validity requirements."
+    verificationcriteria "Unit test: inject frames with corrupted CRC; verify the frame is rejected and fault flag is set within one acquisition cycle."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement TAS_REQ_004
+    allocatedto ref block TAS_SignalProcessing
+
+  def requirement TAS_SWREQ_002
+    name "Dual-Channel Plausibility and Fault Debounce"
+    description "The software SHALL compare the Channel A and Channel B torque values each acquisition cycle and SHALL assert the TAS_ChannelMismatch fault flag when |ChA_torque - ChB_torque| > 0.5 Nm persists for >= 5 consecutive cycles (5 ms); it SHALL de-assert the flag only after 50 consecutive valid cycles."
+    rationale "Refines TAS_REQ_003; the 5-cycle debounce prevents false trips while meeting the FTTI; the 50-cycle reset hysteresis prevents rapid toggling."
+    verificationcriteria "Inject sustained 0.6 Nm offset on Channel A simulation; fault flag shall assert within 10 ms. Remove offset; flag de-asserts after 50 ms."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement TAS_REQ_003
+    allocatedto ref block TAS_SignalProcessing
+
+  def requirement TAS_SWREQ_003
+    name "Digital Low-Pass Filtering and Offset Compensation"
+    description "The software SHALL apply a 2nd-order Butterworth low-pass filter (corner frequency 200 Hz) to each channel torque output and SHALL subtract the stored zero-point offset calibrated at end-of-line; the compensated Channel A torque SHALL be used as the primary DriverTorque output when both channels are valid."
+    rationale "Refines TAS_REQ_001 and TAS_REQ_004; filtering suppresses road-input noise; stored offset removes ASIC and mechanical assembly offsets."
+    verificationcriteria "Apply sinusoidal torque at 200 Hz, 400 Hz; verify >= 3 dB attenuation at 400 Hz in bench measurement. Inject a 0.3 Nm step offset; verify filtered output converges to zero within 10 ms."
+    reqtype software
+    status approved
+    safetylevel ASIL-D
+    level module
+    refinedfrom ref requirement TAS_REQ_001
+    allocatedto ref block TAS_SignalProcessing

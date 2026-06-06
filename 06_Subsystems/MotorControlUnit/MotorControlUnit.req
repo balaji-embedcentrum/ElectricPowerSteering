@@ -1,0 +1,106 @@
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use block MotorControlUnit
+
+hdef requirementset MotorControlUnitRequirements
+  name "Motor Control Unit Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the steering ECU, refining the EPS system
+    requirements and allocated to the MotorControlUnit block. These are further
+    refined by the SWE.1 software and HWE.1 hardware requirements.
+    """
+  owner "Steering ECU Team"
+  safetylevel ASIL-D
+  level subsystem
+  tags "MCU", "subsystem-requirements", "ECU"
+
+  def requirement MCU_REQ_001
+    name "Assist Law Execution"
+    description "The MCU SHALL execute the assist control law and produce an assist torque command each control cycle (<= 1 ms)."
+    rationale "Refines the system assist requirement at the ECU level."
+    verificationcriteria "Trace capture confirms assist command updated each cycle."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function AssistTorqueControl
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_002
+    name "Field-Oriented Current Control"
+    description "The MCU SHALL run d/q current PI loops and SVPWM at >= 16 kHz to realize the commanded assist torque within +/-5%."
+    rationale "Refines system torque-accuracy and bandwidth requirements."
+    verificationcriteria "Bench test of current loop step response and torque accuracy."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function FieldOrientedControl
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_003
+    name "Independent Torque Monitoring"
+    description "The MCU SHALL run an independent monitor (separate partition) that checks delivered assist torque against a safe envelope and requests safe state within 10 ms on violation."
+    rationale "Refines the unintended-torque safety requirement; level-2 of the monitoring concept."
+    verificationcriteria "Fault injection confirms monitor detection and safe-state request within 10 ms."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function AssistTorqueMonitor
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_004
+    name "Safe-State Command"
+    description "The MCU SHALL command the hardware safe-state path to remove assist within the FTTI on any confirmed safety fault."
+    rationale "Refines the safe-state transition system requirement."
+    verificationcriteria "Fault injection confirms safe-state command issued within the FTTI budget."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function SafeStateTransition
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_005
+    name "Watchdog Servicing"
+    description "The MCU application SHALL service the windowed watchdog with question/answer handshake; failure SHALL trigger the hardware safe-state path."
+    rationale "Level-3 of the monitoring concept."
+    verificationcriteria "Inject task hang; confirm watchdog triggers safe state."
+    reqtype safety
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function FaultManagement
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_006
+    name "ADAS Overlay Arbitration"
+    description "The MCU SHALL arbitrate ADAS overlay requests with driver torque within authority and rate limits."
+    rationale "Refines the ADAS interface system requirement."
+    verificationcriteria "Closed-loop test of overlay arbitration and limiting."
+    reqtype functional
+    status approved
+    safetylevel ASIL-D
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_014
+    implements ref function ADASInterfaceControl
+    allocatedto ref block MotorControlUnit
+
+  def requirement MCU_REQ_007
+    name "Thermal Derating Control"
+    description "The MCU SHALL apply the assist derating curve based on ECU and motor temperature."
+    rationale "Refines the thermal derating system requirement."
+    verificationcriteria "Thermal chamber test of derating behavior."
+    reqtype functional
+    status approved
+    safetylevel ASIL-B
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_012
+    implements ref function OverTemperatureProtection
+    allocatedto ref block MotorControlUnit

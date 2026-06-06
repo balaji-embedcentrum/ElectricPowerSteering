@@ -1,0 +1,65 @@
+use requirementset EPSSystemRequirements
+use failureset EPSSystemFailures
+use safetygoalset EPSSafetyGoals
+
+hdef dashboard SafetyComplianceDashboard
+  name "EPS Safety Compliance Dashboard — ISO 26262"
+  description """
+    Functional-safety dashboard for the EPS. Tracks ASIL requirement coverage, safety
+    goals, and system-level FMEA metrics. Primary view for the functional safety
+    assessor.
+    """
+  owner "Functional Safety Team"
+  version "1.0"
+  grid 4x3
+
+  def metric ASILD_Count
+    name "ASIL-D Requirements"
+    type count
+    source requirementset EPSSystemRequirements
+    where safetylevel = ASIL-D
+
+  def metric ASILC_Count
+    name "ASIL-C Requirements"
+    type count
+    source requirementset EPSSystemRequirements
+    where safetylevel = ASIL-C
+
+  def metric ASILB_Count
+    name "ASIL-B Requirements"
+    type count
+    source requirementset EPSSystemRequirements
+    where safetylevel = ASIL-B
+
+  def metric SafetyGoalCount
+    name "Safety Goals"
+    type count
+    source safetygoalset EPSSafetyGoals
+
+  def metric TotalFailureModes
+    name "System Failure Modes"
+    type count
+    source failureset EPSSystemFailures
+
+  def metric MaxSeverity
+    name "Max Severity"
+    type max
+    property severity
+    source failureset EPSSystemFailures
+
+  def chart SeverityDistribution
+    name "System FMEA Severity Distribution"
+    type bar
+    xaxis "Severity"
+    yaxis "Failure Modes"
+    span 1x2
+    source failureset EPSSystemFailures
+    groupby severity
+
+  def table SafetyGoalTable
+    name "Safety Goals and ASIL"
+    description "Safety goals with ASIL classification"
+    span 1x2
+    source safetygoalset EPSSafetyGoals
+    orderby identifier asc
+    columns identifier, name, safetylevel

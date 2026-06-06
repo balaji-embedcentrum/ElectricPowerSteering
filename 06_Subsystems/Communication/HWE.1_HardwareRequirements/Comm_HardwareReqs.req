@@ -1,0 +1,69 @@
+use requirementset CommunicationRequirements
+use block Comm_Transceiver
+
+hdef requirementset Comm_HardwareReqs
+  name "Communication Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the EPS Communication subsystem transceiver, refining
+    the Communication subsystem requirements per ASPICE HWE.1. Allocated to the
+    Comm_Transceiver hardware block.
+    """
+  owner "Communication Hardware Team"
+  safetylevel ASIL-B
+  level component
+  tags "communication", "hardware-requirements", "HWE.1", "CAN-FD", "transceiver"
+
+  def requirement COM_HWREQ_001
+    name "ASIL-B CAN-FD Transceiver"
+    description """
+      The communication hardware SHALL use a CAN-FD transceiver (e.g. NXP TJA1153 or
+      equivalent) rated ASIL-B(D) per ISO 26262, supporting ISO 11898-2:2016 high-speed
+      operation at 500 kbit/s nominal and 5 Mbit/s data-phase bit rates, with an SPI
+      or dedicated hardware interface to the microcontroller CAN-FD peripheral.
+      The transceiver SHALL provide hardware bus-off detection, a diagnostic status
+      register readable by the microcontroller, and a VIO supply compatible with
+      3.3 V / 5 V MCU I/O levels.
+    """
+    rationale "Hardware basis for the CAN-FD communication path; ASIL-B rating required to support the VehicleSpeed receive chain."
+    verificationcriteria "Component datasheet and ISO 26262 safety manual review; bench bit-timing verification at -40 degC and +105 degC."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement COM_REQ_001
+    allocatedto ref block Comm_Transceiver
+
+  def requirement COM_HWREQ_002
+    name "Bus-Off Hardware Detection and Wake"
+    description """
+      The Comm_Transceiver hardware SHALL assert a dedicated bus-off interrupt / status
+      line to the microcontroller within 1 ms of bus-off entry (TEC > 255), and SHALL
+      support autonomous wake-up from Sleep/Standby mode on CAN bus activity (selective
+      wake per ISO 11898-6). Power consumption in Standby mode SHALL not exceed 200 uA.
+    """
+    rationale "Enables the software bus-off recovery automaton to meet the 1 ms detection requirement of COM_REQ_002 without relying solely on MCU TEC polling."
+    verificationcriteria "Hardware fault injection: inject bus-off condition; measure interrupt assert time on logic analyser; verify standby current on bench."
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement COM_REQ_002
+    allocatedto ref block Comm_Transceiver
+
+  def requirement COM_HWREQ_003
+    name "EMC-Hardened Bus Interface and ESD Protection"
+    description """
+      The CAN bus lines (CANH, CANL) SHALL be protected by common-mode chokes and
+      TVS diodes providing at least +/-8 kV IEC 61000-4-2 ESD protection and 100 V/us
+      surge immunity per ISO 7637-2. The PCB layout SHALL follow the transceiver
+      manufacturer's application note for split termination and ground-plane guidelines
+      to achieve CISPR 25 Class 5 EMC compliance.
+    """
+    rationale "Automotive CAN bus is exposed to conducted and radiated interference; hardware protection is required to meet SYS_REQ_017 environmental qualification."
+    verificationcriteria "ESD test per IEC 61000-4-2 at +/-8 kV; EMC precompliance scan; surge injection per ISO 7637-2."
+    reqtype hardware
+    status approved
+    safetylevel QM
+    level component
+    refinedfrom ref requirement COM_REQ_001
+    allocatedto ref block Comm_Transceiver

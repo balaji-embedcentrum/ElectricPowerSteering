@@ -1,0 +1,74 @@
+use functionset EPSSystemFunctions
+use usecaseset StakeholderNeeds
+
+hdef usecaseset EPSUseCases
+  name "Electric Power Steering Operational Use Cases"
+  description """
+    Operational (SYS.3) use cases for the EPS, refining the SYS.1 stakeholder needs
+    into concrete actor-function interactions and internal function inclusions. Reuses
+    the actors defined in the StakeholderNeeds diagram and adds the vehicle network
+    actor.
+    """
+  owner "System Architecture Team"
+  tags "SYS.3", "use-cases", "operational"
+
+  def actor VehicleNetwork
+    name "Vehicle Network"
+    description "Vehicle CAN-FD/FlexRay network providing speed and carrying status/diagnostics"
+    actortype secondary
+
+  def usecase ProvideAssist
+    name "Provide Speed-Adaptive Assist"
+    description "Driver applies steering torque; EPS computes and delivers speed-adaptive assist"
+    from ref actor Driver
+    to ref function AssistTorqueControl
+    connection associated
+
+  def usecase ShapeBySpeed
+    name "Shape Assist by Speed"
+    description "Assist control internally consults the speed-adaptive shaping function"
+    from ref function AssistTorqueControl
+    to ref function SpeedAdaptiveAssist
+    connection includes
+
+  def usecase DriveMotor
+    name "Drive Assist Motor"
+    description "Assist control internally invokes field-oriented motor control"
+    from ref function AssistTorqueControl
+    to ref function FieldOrientedControl
+    connection includes
+
+  def usecase MonitorAssist
+    name "Monitor Assist Torque"
+    description "Independent monitor continuously checks assist torque against the safe envelope"
+    from ref function AssistTorqueControl
+    to ref function AssistTorqueMonitor
+    connection includes
+
+  def usecase ExecuteADAS
+    name "Execute ADAS Steering Overlay"
+    description "ADAS controller requests a steering overlay that the EPS executes within limits"
+    from ref actor ADASDomainController
+    to ref function ADASInterfaceControl
+    connection associated
+
+  def usecase ReceiveSpeed
+    name "Receive Vehicle Speed"
+    description "EPS receives vehicle speed from the vehicle network for assist shaping"
+    from ref actor VehicleNetwork
+    to ref function CommunicationManagement
+    connection associated
+
+  def usecase EnterSafeState
+    name "Enter Safe State on Fault"
+    description "Fault management triggers the safe-state transition, removing assist"
+    from ref function FaultManagement
+    to ref function SafeStateTransition
+    connection includes
+
+  def usecase ServiceDiagnostics
+    name "Run Diagnostics"
+    description "Technician runs UDS diagnostics and service routines on the EPS"
+    from ref actor ServiceTechnician
+    to ref function DiagnosticManagement
+    connection associated

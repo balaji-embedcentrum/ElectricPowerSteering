@@ -1,0 +1,68 @@
+use block Sensors
+
+hdef interfaceset SensorsInterfaces
+  name "Sensors Subsystem Internal Interfaces"
+  description """
+    Interfaces internal to the Sensors subsystem: resolver excitation drive,
+    raw RDC output, raw ADC current samples, and NTC thermistor voltage.
+    These flow between the hardware elements (Sensors_Resolver,
+    Sensors_CurrentSensor) and the signal-conditioning software
+    (Sensors_SignalConditioning) before publication to the system-level
+    EPSSystemInterfaces signals.
+    """
+  owner "Sensing Team"
+  tags "sensors", "internal-interfaces", "resolver", "ADC", "NTC"
+  safetylevel ASIL-D
+  allocatedto ref block Sensors
+
+  def datatype ResolverExcitationData
+    name "Resolver Excitation Data"
+    description "Sinusoidal excitation carrier: amplitude (Vrms), frequency (Hz), and phase reference tick for the RDC"
+    level subsystem
+
+  def datatype RDCRawData
+    name "RDC Raw Output Data"
+    description "10-bit parallel or SPI word from the resolver-to-digital converter; includes angle word, velocity estimate, and fault flag byte"
+    level subsystem
+
+  def datatype ADCCurrentSampleData
+    name "ADC Current Sample Data"
+    description "Three simultaneous 12-bit ADC counts (channels A/B/C) captured at PWM current-sampling instant; includes sample-valid and over-range flags"
+    level subsystem
+
+  def datatype NTCVoltageData
+    name "NTC Thermistor Voltage Data"
+    description "12-bit ADC count of the NTC voltage-divider output for motor winding temperature; includes out-of-range flag for open/short thermistor diagnostics"
+    level subsystem
+
+  def signal ResolverExcitation
+    name "Resolver Excitation Drive"
+    description "Carrier signal driven from the ECU excitation amplifier to the resolver primary winding (typically 10 kHz, 7 Vrms)"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype ResolverExcitationData
+    safetylevel ASIL-D
+
+  def signal RDCOutput
+    name "RDC Digital Output"
+    description "Raw 10-bit angle word and fault flags from the resolver-to-digital converter to the signal-conditioning software"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype RDCRawData
+    safetylevel ASIL-D
+
+  def signal ADCCurrentSamples
+    name "Raw ADC Phase Current Samples"
+    description "Simultaneous three-channel 12-bit ADC samples of phase-current shunt voltages, timestamped to the PWM period centre"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype ADCCurrentSampleData
+    safetylevel ASIL-D
+
+  def signal NTCVoltage
+    name "NTC Thermistor Voltage"
+    description "ADC count of the NTC voltage-divider output representing motor winding temperature before lookup-table conversion"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype NTCVoltageData
+    safetylevel ASIL-B

@@ -1,0 +1,51 @@
+hdef jotx FunctionalSafetyConcept
+
+  title "Functional Safety Concept — Electric Power Steering (ISO 26262-3 Clause 8)"
+  icon "🛡️"
+  type root
+
+  def heading h_title
+    text "Functional Safety Concept (FSC)"
+    level 1
+
+  def paragraph p_intro
+    text """The Functional Safety Concept derives functional safety requirements from the EPS safety goals (HARA → SG-01..SG-05) and specifies the functional behavior required to reach or maintain the safe state within the Fault Tolerant Time Interval (FTTI). The structured safety requirements live in [EPSSystemRequirements.req](../03_SYS.2_SystemRequirements/EPSSystemRequirements.req) (reqtype = safety) and the mechanisms in [EPSSafetyMechanisms.sam](EPSSafetyMechanisms.sam)."""
+
+  def properties p_meta
+    def prop pm1
+      key "Document ID"
+      value "FSC-EPS-001"
+      type "text"
+    def prop pm2
+      key "ISO 26262 Reference"
+      value "Part 3, Clause 8"
+      type "text"
+    def prop pm3
+      key "Maximum ASIL"
+      value "ASIL-D"
+      type "text"
+    def prop pm4
+      key "Safe State"
+      value "Assist removed, manual steering retained"
+      type "text"
+
+  def heading h_safestate
+    text "Safe State Definition"
+    level 2
+
+  def paragraph p_safestate
+    text """The EPS safe state is removal of assist torque: the motor is de-energized and an active short-circuit / freewheel path is engaged so it produces no net braking torque on the column. The steering column remains mechanically connected, so the driver always retains manual steering. This is the safe state for every EPS safety goal."""
+
+  def heading h_concept
+    text "3-Level Monitoring Concept (E-Gas)"
+    level 2
+
+  def paragraph p_concept
+    text """Level 1 — Assist control (function: AssistTorqueControl/FieldOrientedControl). Level 2 — Independent assist-torque monitor (function: AssistTorqueMonitor) checks delivered torque against a safe envelope. Level 3 — Hardware watchdog and hardware safe-state path (functions: FaultManagement, SafeStateTransition) guarantee assist removal even if the application core hangs. Sensor integrity is ensured by dual-redundant torque/angle sensing with plausibility checking."""
+
+  def heading h_ftti
+    text "FTTI Allocation"
+    level 2
+
+  def paragraph p_ftti
+    text """SG-01/SG-03/SG-04 (self-steering, reversed, excessive assist): FTTI = 50 ms, allocated as detection <= 10 ms + reaction <= 40 ms. SG-02/SG-05 (loss of assist, steering lock): FTTI = 100 ms. The safe-state path is verified to remove assist well within these intervals (see TC_SYS_004)."""

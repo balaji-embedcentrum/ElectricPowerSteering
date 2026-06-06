@@ -1,0 +1,54 @@
+use block Sensors
+use interfaceset SensorsInterfaces
+
+hdef block Sensors_Resolver
+  name """Resolver and Resolver-to-Digital Converter"""
+  description """
+    The rotor-position sensing hardware element. Consists of a two-pole
+    variable-reluctance resolver mechanically coupled to the PMSM rotor shaft,
+    driven by a 10 kHz sinusoidal excitation carrier (7 Vrms) from the ECU
+    excitation amplifier, and a dedicated resolver-to-digital converter (RDC)
+    integrated circuit (e.g. AD2S1210 class). The RDC uses a type-II servo
+    tracking loop to produce a 10-bit absolute angle word and a 16-bit/LSB
+    velocity estimate, both clocked out via SPI each PWM period (62.5 us).
+    The RDC asserts a digital fault flag on loss of excitation, loss of signal,
+    or degraded signal-to-noise ratio.
+  """
+  owner """Sensing Team"""
+  level component
+  safetylevel ASIL-D
+  blocktype component
+  tags "hardware", "resolver", "RDC", "rotor-position", "ASIL-D"
+  needs ref signal ResolverExcitation
+  provides ref signal RDCOutput
+  decomposedfrom ref block Sensors
+
+  def characteristic ResolverExcitationFrequency
+    name """Resolver Excitation Carrier Frequency"""
+    description """Frequency of the sinusoidal carrier driven to the resolver primary winding"""
+    chartype critical
+    unit """kHz"""
+    nominalvalue """10.0"""
+    upperlimit """12.0"""
+    lowerlimit """8.0"""
+    tolerance """0.5"""
+    controlmethod """Oscilloscope measurement of excitation output"""
+    measuringequipment """Calibrated oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-SENS-RES-001"""
+
+  def characteristic RDCResolution
+    name """RDC Angular Resolution (Bit Width)"""
+    description """Number of bits in the RDC position word; determines LSB angle"""
+    chartype critical
+    unit """bit"""
+    nominalvalue """10.0"""
+    upperlimit """10.0"""
+    lowerlimit """10.0"""
+    tolerance """0.0"""
+    controlmethod """SPI word inspection and angle-count bench test"""
+    measuringequipment """SPI analyser + precision servo"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-SENS-RES-002"""

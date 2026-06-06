@@ -1,0 +1,95 @@
+use block TorqueAngleSensor
+
+hdef interfaceset TorqueAngleSensorInterfaces
+  name "Torque/Angle Sensor Internal Interfaces"
+  description """
+    Interfaces internal to the TorqueAngleSensor subsystem: raw dual-channel analog
+    signals from the sensing elements, the digital SPI frames exchanged between the
+    sensor ASIC and the signal-processing element, the internal health/diagnostic
+    data, and the channel-comparison operation used for plausibility checking.
+    These interfaces are not visible at the EPS system boundary but are required
+    for the SW/HW decomposition within this subsystem.
+    """
+  owner "Sensing Team"
+  tags "TAS", "internal-interfaces", "dual-channel", "SPI"
+  safetylevel ASIL-D
+  allocatedto ref block TorqueAngleSensor
+
+  def datatype TAS_RawChannelData
+    name "TAS Raw Channel Data"
+    description "Composite: raw ADC count for torque (12-bit) and angle (14-bit) from one sensing channel, plus channel-ID and sequence counter"
+    level subsystem
+
+  def datatype TAS_SPIFrame
+    name "TAS SPI Frame"
+    description "SPI-encoded sensor frame: 32-bit word containing channel torque, angle, status nibble, and CRC-8 per SAE J2716 SENT or SPI safety protocol"
+    level subsystem
+
+  def datatype TAS_HealthData
+    name "TAS Health / Diagnostic Data"
+    description "Composite: channel-A validity flag, channel-B validity flag, cross-channel delta, offset-drift counter, supply-voltage flag, temperature flag"
+    level subsystem
+
+  def signal TAS_RawTorqueChA
+    name "Raw Torque Channel A"
+    description "Unfiltered torque signal from sensing element Channel A (magnetic/Hall), in raw ADC counts prior to linearisation and temperature compensation"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_RawChannelData
+    safetylevel ASIL-D
+
+  def signal TAS_RawTorqueChB
+    name "Raw Torque Channel B"
+    description "Unfiltered torque signal from sensing element Channel B (magnetostrictive/inductive), independent of Channel A"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_RawChannelData
+    safetylevel ASIL-D
+
+  def signal TAS_RawAngleChA
+    name "Raw Angle Channel A"
+    description "Raw absolute angle reading from the inductive resolver-ring on Channel A; 14-bit, covering +/-780 degrees multi-turn"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_RawChannelData
+    safetylevel ASIL-D
+
+  def signal TAS_RawAngleChB
+    name "Raw Angle Channel B"
+    description "Raw absolute angle reading from the inductive resolver-ring on Channel B, electrically isolated from Channel A"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_RawChannelData
+    safetylevel ASIL-D
+
+  def signal TAS_SPIDataChA
+    name "SPI Data Stream Channel A"
+    description "Digital SPI frame stream from the Channel A sensor ASIC to the signal-processing element, including torque, angle, status, and CRC"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_SPIFrame
+    safetylevel ASIL-D
+
+  def signal TAS_SPIDataChB
+    name "SPI Data Stream Channel B"
+    description "Digital SPI frame stream from the Channel B sensor ASIC to the signal-processing element, independent SPI bus"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_SPIFrame
+    safetylevel ASIL-D
+
+  def signal TAS_SensorHealth
+    name "TAS Internal Health Status"
+    description "Aggregated health status from the signal-processing element: channel validity, delta, drift, supply, and temperature flags"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_HealthData
+    safetylevel ASIL-D
+
+  def operation TAS_PlausibilityCheck
+    name "Channel Plausibility Check"
+    description "Cross-comparison of Channel A and Channel B torque and angle values; raises a plausibility fault if the absolute delta exceeds the configured threshold for more than the debounce window"
+    owner "Sensing Team"
+    level subsystem
+    requires ref datatype TAS_HealthData
+    safetylevel ASIL-D

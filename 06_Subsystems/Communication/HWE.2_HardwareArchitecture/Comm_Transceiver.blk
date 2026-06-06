@@ -1,0 +1,88 @@
+use block Communication
+use interfaceset CommunicationInterfaces
+
+hdef block Comm_Transceiver
+  name """CAN-FD Transceiver Hardware"""
+  description """
+    The hardware component of the EPS Communication subsystem. Implements the physical-
+    layer CAN-FD interface per ISO 11898-2:2016. Based on an ASIL-B(D) rated transceiver
+    IC (NXP TJA1153 or pin-compatible), it converts digital TX/RX signals from the
+    microcontroller's CAN-FD peripheral to the differential bus voltages on CANH/CANL,
+    and includes:
+    - Hardware bus-off detection with interrupt line to the MCU
+    - Selective wake per ISO 11898-6 with < 200 uA standby current
+    - SPI diagnostic interface for status register readback
+    - Split-termination network (60 Ohm + 4.7 nF to CANL/CANH midpoint)
+    - Common-mode choke (CM 5 mH) and TVS-diode ESD protection (+/-8 kV IEC 61000-4-2)
+    The PCB footprint is shared with the optional FlexRay transceiver for premium
+    variants; connector routing follows the OEM harness specification.
+  """
+  owner """Communication Hardware Team"""
+  level component
+  safetylevel ASIL-B
+  blocktype component
+  tags "hardware", "CAN-FD", "transceiver", "TJA1153", "ASIL-B", "ISO-11898"
+  provides ref signal CANRxBuffer
+  provides ref signal TransceiverStatusSignal
+  needs ref signal CANTxBuffer
+  decomposedfrom ref block Communication
+
+  def characteristic TransceiverSupplyVoltage
+    name """Transceiver VCC Supply"""
+    description """Operating supply voltage of the CAN-FD transceiver IC"""
+    chartype critical
+    unit """V"""
+    nominalvalue """5.0"""
+    upperlimit """5.5"""
+    lowerlimit """4.75"""
+    tolerance """0.1"""
+    controlmethod """Bench measurement at transceiver VCC pin under full bus load"""
+    measuringequipment """Calibrated bench multimeter"""
+    samplingplan """100% EOL"""
+    inspectionfrequency """Every unit"""
+    documentreference """EPS-COM-HW-001"""
+
+  def characteristic BusDifferentialVoltage
+    name """CAN Bus Differential Voltage (dominant)"""
+    description """CANH-CANL differential voltage in the dominant bit state per ISO 11898-2"""
+    chartype critical
+    unit """V"""
+    nominalvalue """2.0"""
+    upperlimit """3.0"""
+    lowerlimit """1.5"""
+    tolerance """0.1"""
+    controlmethod """Oscilloscope measurement of CANH-CANL at dominant bit in worst-case load"""
+    measuringequipment """1 GHz oscilloscope + differential probe"""
+    samplingplan """Type test + incoming inspection sample"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-COM-HW-002"""
+
+  def characteristic StandbyCurrentDraw
+    name """Transceiver Standby Current"""
+    description """Supply current in ISO 11898-6 selective-wake Standby mode"""
+    chartype significant
+    unit """uA"""
+    nominalvalue """100"""
+    upperlimit """200"""
+    lowerlimit """0"""
+    tolerance """20"""
+    controlmethod """Bench current measurement in Standby mode at 25 degC and 105 degC"""
+    measuringequipment """Calibrated source-meter (Keithley 2410)"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-COM-HW-003"""
+
+  def characteristic ESDProtectionLevel
+    name """ESD Protection (CANH/CANL)"""
+    description """Human-body-model ESD withstand level on CANH and CANL bus pins per IEC 61000-4-2"""
+    chartype critical
+    unit """kV"""
+    nominalvalue """8.0"""
+    upperlimit """8.0"""
+    lowerlimit """8.0"""
+    tolerance """0.0"""
+    controlmethod """IEC 61000-4-2 contact and air-discharge test on populated PCB"""
+    measuringequipment """ESD test gun + EFT/burst simulator"""
+    samplingplan """Type approval"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-COM-HW-004"""

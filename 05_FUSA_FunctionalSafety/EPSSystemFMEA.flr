@@ -1,0 +1,109 @@
+use functionset EPSSystemFunctions
+use block EPSSystem
+use failureset TorqueAngleSensorFailures
+use failureset SensorsFailures
+use failureset MotorControlUnitFailures
+use failureset SteeringMotorFailures
+use failureset PowerSupplyFailures
+use failureset CommunicationFailures
+use failureset MechanicalAssistFailures
+
+hdef failureset EPSSystemFailures
+  name "EPS System-Level FMEA"
+  description """
+    System-level Failure Mode and Effects Analysis for the EPS. Aggregates subsystem
+    failure modes into system-level failure effects (self-steering, reversed assist,
+    loss of assist, steering lock) that are the top events of the fault tree analyses.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel ASIL-D
+  level system
+  timingreference ms
+  occursin ref block EPSSystem
+  tags "FMEA", "system-level", "EPS", "ASIL-D"
+
+  def failuremode FM_SYS_SelfSteering
+    name "System: Unintended Steering Assist"
+    description "EPS produces assist torque without driver demand (self-steering effect at vehicle level)"
+    owner "Reliability Engineering"
+    failurerate 1.0e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    causedby ref failuremode FM_MCU_TorqueRunaway within 5
+    causedby ref failuremode FM_TAS_ChannelMismatch within 20
+    causedby ref failuremode FM_MOT_PhaseShort within 5
+    detectedby ref function AssistTorqueMonitor within 10
+    mitigatedby ref function SafeStateTransition within 40
+    affects ref function AssistTorqueControl
+    allocatedto ref block EPSSystem
+
+  def failuremode FM_SYS_ReversedAssist
+    name "System: Reversed Assist Direction"
+    description "EPS applies assist opposing driver demand"
+    owner "Reliability Engineering"
+    failurerate 0.5e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 10
+    faulttolerancetime 50
+    propagationdelay 5
+    recoverytime 100
+    causedby ref failuremode FM_SENS_ResolverFault within 20
+    causedby ref failuremode FM_MCU_PWMTimingError within 5
+    detectedby ref function AssistTorqueMonitor within 10
+    mitigatedby ref function SafeStateTransition within 40
+    affects ref function FieldOrientedControl
+    allocatedto ref block EPSSystem
+
+  def failuremode FM_SYS_LossOfAssist
+    name "System: Sudden Loss of Assist"
+    description "Abrupt loss of steering assist; manual steering retained"
+    owner "Reliability Engineering"
+    failurerate 5.0e-7
+    severity 7
+    occurrence 3
+    detectability 2
+    actionpriority medium
+    safetylevel ASIL-C
+    faultdetectiontime 50
+    faulttolerancetime 100
+    propagationdelay 20
+    recoverytime 100
+    causedby ref failuremode FM_MOT_OpenPhase within 20
+    causedby ref failuremode FM_PSU_UnderVoltage within 50
+    causedby ref failuremode FM_COM_BusOff within 100
+    detectedby ref function FaultManagement within 50
+    mitigatedby ref function SafeStateTransition within 100
+    affects ref function AssistTorqueControl
+    allocatedto ref block EPSSystem
+
+  def failuremode FM_SYS_SteeringLock
+    name "System: Steering Resistance / Lock"
+    description "Assist mechanism resists or blocks steering motion"
+    owner "Reliability Engineering"
+    failurerate 1.0e-8
+    severity 10
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel ASIL-D
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 100
+    causedby ref failuremode FM_MOT_BearingSeize within 20
+    causedby ref failuremode FM_MECH_GearJam within 10
+    detectedby ref function FaultManagement within 20
+    mitigatedby ref function SafeStateTransition within 80
+    affects ref function SafeStateTransition
+    allocatedto ref block EPSSystem

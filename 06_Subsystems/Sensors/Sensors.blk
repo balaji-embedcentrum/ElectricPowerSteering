@@ -1,0 +1,81 @@
+use block EPSSystem
+use block Sensors_Resolver
+use block Sensors_CurrentSensor
+use block Sensors_SignalConditioning
+use interfaceset EPSSystemInterfaces
+use interfaceset SensorsInterfaces
+use functionset EPSSystemFunctions
+use requirementset EPSSystemRequirements
+use featureset EPSFeatures
+
+hdef block Sensors
+  name """Motor Sensors Subsystem"""
+  description """
+    The Sensors subsystem acquires all motor-state feedback required by the
+    field-oriented control loop: rotor electrical angle and speed from a variable-
+    reluctance resolver plus resolver-to-digital converter (RDC), three-phase
+    stator currents from low-side inline shunt resistors, and motor winding
+    temperature from an NTC thermistor network. Signal conditioning (filtering,
+    offset compensation, diagnostics) runs in a dedicated software component.
+    The subsystem is completely independent of the driver torque/angle sensor.
+  """
+  designrationale """
+    A resolver is chosen over a magnetic encoder for rotor-position sensing because
+    it is inherently robust to vibration, temperature extremes, and stray magnetic
+    fields — all present in an EPS installation. The RDC resolves to ~10-bit
+    electrical angle (< 0.35 deg LSB), sufficient for PMSM torque ripple below
+    2 %. Low-side inline shunts for current sensing give galvanic isolation-free
+    signal paths shared with the ADC ground reference, enabling cost-effective
+    ASIL-D per-sample plausibility checks via Kirchhoff's current law
+    (IA + IB + IC = 0 in a three-wire motor). A dedicated NTC thermistor on the
+    winding former provides the OverTemperatureProtection function input.
+  """
+  owner """Sensing Team"""
+  level subsystem
+  safetylevel ASIL-D
+  blocktype component
+  tags "sensors", "resolver", "RDC", "shunt", "NTC", "ASIL-D", "FOC"
+  provides ref signal RotorPosition
+  provides ref signal MotorSpeed
+  provides ref signal PhaseCurrentA
+  provides ref signal PhaseCurrentB
+  provides ref signal PhaseCurrentC
+  provides ref signal MotorTemperature
+  decomposedfrom ref block EPSSystem
+  decomposesto ref block Sensors_Resolver
+  decomposesto ref block Sensors_CurrentSensor
+  decomposesto ref block Sensors_SignalConditioning
+  implements ref function MotorPositionSensing
+  implements ref function PhaseCurrentSensing
+  enables ref feature FieldOrientedControl
+  derivedfrom ref requirement SYS_REQ_003
+
+  def characteristic ResolverAngularResolution
+    name """Resolver Angular Resolution"""
+    description """Electrical angle LSB from the 10-bit RDC output"""
+    chartype critical
+    unit """deg"""
+    nominalvalue """0.352"""
+    upperlimit """0.400"""
+    lowerlimit """0.300"""
+    tolerance """0.025"""
+    controlmethod """RDC output word count per full electrical revolution on test bench"""
+    measuringequipment """Precision servo with encoder reference"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """EPS-SENS-001"""
+
+  def characteristic CurrentSensorAccuracy
+    name """Phase Current Measurement Accuracy"""
+    description """Combined shunt + ADC gain and offset error over temperature"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """1.5"""
+    upperlimit """3.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Bench measurement against calibrated current reference at -40/25/125 degC"""
+    measuringequipment """Calibrated clamp-on current meter + thermal chamber"""
+    samplingplan """Sample per batch"""
+    inspectionfrequency """Per production batch"""
+    documentreference """EPS-SENS-002"""

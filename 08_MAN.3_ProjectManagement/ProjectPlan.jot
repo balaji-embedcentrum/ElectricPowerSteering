@@ -1,0 +1,33 @@
+hdef jotx ProjectPlan
+
+  title "EPS MBSE Digital Twin — Project Plan (Summary)"
+  icon "📋"
+  type root
+
+  def heading h_title
+    text "EPS Project Plan (Summary)"
+    level 1
+
+  def paragraph p_note
+    text """**Note:** this is an intentionally brief snapshot. Sprint/agent records age quickly — treat the structured model (requirements, architecture, safety, tests) as the source of truth, not this plan."""
+
+  def heading h_scope
+    text "Scope"
+    level 2
+
+  def paragraph p_scope
+    text """A full MBSE digital twin of an Electric Power Steering system to ASIL-D / ISO 26262, with ASPICE-aligned work products: stakeholder requirements (SYS.1), system requirements (SYS.2), system architecture (SYS.3), the ISO 26262 functional-safety chain (FUSA), seven subsystems with SWE/HWE split, and verification (SYS.5 / SWE.6)."""
+
+  def heading h_gates
+    text "Milestones (G0-G3)"
+    level 2
+
+  def paragraph p_gates
+    text """G0 Project start — product line and stakeholder requirements baselined. G1 System baseline — system requirements, functions, architecture, interfaces. G2 Safety baseline — HARA, safety goals, FSC, mechanisms, FMEA/FTA. G3 Subsystem baseline — seven subsystems with SW/HW requirements and architecture. Verification suites authored alongside G1-G3."""
+
+  def heading h_org
+    text "Team"
+    level 2
+
+  def paragraph p_org
+    text """An AI engineering organization (see [EPSAgents.agt](EPSAgents.agt)): Safety Manager, System Architect, Software Engineer, Hardware Engineer, Safety Analyst, and Test Engineer."""

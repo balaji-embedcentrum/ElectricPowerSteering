@@ -1,0 +1,133 @@
+use requirementset MechanicalAssistRequirements
+use block Mech_GearAssembly
+
+hdef requirementset Mech_HardwareReqs
+  name "Mechanical Assist Hardware Requirements (HWE.1)"
+  description """
+    Hardware requirements for the EPS gear assembly (worm-gear or belt + ball-screw),
+    refining the MechanicalAssist subsystem requirements per ASPICE HWE.1. These
+    requirements are allocated to the Mech_GearAssembly component block and address
+    geometry, materials, lubrication, surface finish, and life-cycle targets needed
+    to meet back-drivability, backlash, structural integrity, and efficiency
+    performance.
+  """
+  owner "Mechanical Design Team"
+  safetylevel ASIL-D
+  level component
+  tags "mechanical", "gear-assembly", "hardware-requirements", "HWE.1", "worm-gear"
+
+  def requirement MECH_HWREQ_001
+    name "Worm-Gear Lead Angle for Back-Drivability"
+    description """
+      The worm-gear SHALL have a helix/lead angle of >= 8 degrees (measured at the
+      pitch diameter) to ensure the mechanism remains back-drivable from the column
+      side under all temperature and lubrication conditions. This geometry guarantees
+      the lead angle exceeds the effective friction cone (static friction coefficient
+      <= 0.15 bronze-on-hardened-steel lubricated) so the column torque can rotate
+      the worm without motor assistance.
+    """
+    rationale """
+      Lead angle below the friction cone angle renders the worm-gear self-locking:
+      the driver cannot steer manually without motor assist. A self-locking gear would
+      violate MECH_REQ_002 and the SG02_MaintainManualSteering safety goal at ASIL-D.
+      8 degrees provides >= 5 degree margin over the friction cone at worst-case
+      (low temperature, aged lubricant, maximum wear).
+    """
+    verificationcriteria """
+      1. CMM or gear-measurement-machine measurement of lead angle on finished worm
+         shaft: >= 8.0 degrees, tolerance +0.5/-0.0 degrees, 100% sample.
+      2. Back-drive torque test at -40 degC (worst-case lube viscosity): column
+         manual effort <= 4 Nm across full steering travel.
+    """
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MECH_REQ_002
+    allocatedto ref block Mech_GearAssembly
+
+  def requirement MECH_HWREQ_002
+    name "Gear Tooth Material and Surface Finish"
+    description """
+      The worm wheel SHALL be manufactured from centrifugal-cast or wrought CuSn12
+      tin-bronze (or equivalent bronze alloy per DIN EN 1982). The hardened-steel
+      worm SHALL have a surface roughness Ra <= 0.4 um and a surface hardness >=
+      58 HRC after grinding. For belt + ball-screw variants the ball-nut and screw
+      shall be 100Cr6 bearing steel, hardness >= 60 HRC, Ra <= 0.2 um.
+    """
+    rationale """
+      Bronze worm wheel against hardened steel achieves low Coulomb friction for
+      back-drive efficiency, superior wear resistance, and predictable noise
+      characteristics over the service life. Minimum surface hardness and finish
+      directly govern tooth pitting fatigue life (FM_MECH_GearWear) and sustained
+      back-drive efficiency margin.
+    """
+    verificationcriteria """
+      Material certificate (3.1 per EN 10204) for each bronze cast / steel bar.
+      Surface roughness measurement per ISO 4287 on >= 5 worm samples per batch.
+      Hardness measurement (Rockwell C) on cross-section coupon per batch.
+    """
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement MECH_REQ_004
+    allocatedto ref block Mech_GearAssembly
+
+  def requirement MECH_HWREQ_003
+    name "Gear Backlash Assembly Setting"
+    description """
+      The worm-gear assembly SHALL be set during production to achieve a backlash
+      measured at the column output of 1.5 arcmin to 4.0 arcmin using an adjustable
+      bearing pre-load or shim pack. The adjustment shall be locked and verified at
+      end-of-line before housing closure.
+    """
+    rationale """
+      Production setting directly controls the gear backlash characteristic
+      (MECH_REQ_003). Too-tight adjustment increases back-drive friction and wear;
+      too-loose allows excessive dead-band felt at the steering wheel and increases
+      torque ripple. End-of-line measurement closes the production loop.
+    """
+    verificationcriteria """
+      100% end-of-line: rotary encoder measurement at column output with worm shaft
+      locked. Nominal 3.0 arcmin, upper limit 4.0 arcmin, lower limit 1.5 arcmin.
+      Re-test sample after drop-test (handling shock) to confirm setting stability.
+    """
+    reqtype hardware
+    status approved
+    safetylevel ASIL-B
+    level component
+    refinedfrom ref requirement MECH_REQ_003
+    allocatedto ref block Mech_GearAssembly
+
+  def requirement MECH_HWREQ_004
+    name "Lubrication and Sealing for Service Life"
+    description """
+      The gear assembly SHALL be factory-filled with a low-temperature grease (or
+      oil bath with lip seal) suitable for the operating temperature range
+      (-40 degC to +125 degC gear-housing temperature) and SHALL retain lubrication
+      effectiveness for >= 150 000 km without service. The housing seal(s) SHALL meet
+      IP6K9K per IEC 60529 to prevent lubricant loss and debris ingestion
+      (FM_MECH_GearJam mechanism). The grease SHALL maintain adequate film thickness
+      (Stribeck lambda >= 1.5) at -40 degC to prevent boundary lubrication on
+      back-drive events.
+    """
+    rationale """
+      Lubricant starvation is a primary cause of FM_MECH_GearJam. Sealed-for-life
+      design eliminates service-interval risk. Low-temperature film thickness is
+      critical for back-drive efficiency in cold climates (MECH_HWREQ_001 margin
+      depends on lubrication coefficient not increasing at low temperature).
+    """
+    verificationcriteria """
+      1. Lubricant data sheet: operating range, viscosity at -40 / +125 degC.
+      2. IP6K9K test of assembled gear housing per IEC 60529.
+      3. Bearing/seal durability test: > 150 000 km equivalent endurance with no
+         measurable lubricant loss (mass balance) or seal failure.
+      4. Back-drive torque test at -40 degC start: column torque <= 4 Nm.
+    """
+    reqtype hardware
+    status approved
+    safetylevel ASIL-D
+    level component
+    refinedfrom ref requirement MECH_REQ_002
+    allocatedto ref block Mech_GearAssembly

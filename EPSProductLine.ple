@@ -1,0 +1,21 @@
+hdef productline EPSProductLine
+  name "Electric Power Steering (EPS) Product Line"
+  description """
+    Product line for column-assist and rack-assist Electric Power Steering (EPS)
+    systems for passenger cars and light commercial vehicles. The EPS replaces
+    hydraulic power steering with an electric assist motor controlled by a
+    steering ECU that reads driver torque and steering angle, adapts assist to
+    vehicle speed, and provides return-to-center and active damping. Functional
+    safety to ASIL-D per ISO 26262 with dual-redundant torque/angle sensing and
+    a deterministic safe state (assist cut-off to manual steering). Supports
+    Standard, Premium, and Commercial-Vehicle variants through variant management.
+    Full MBSE digital twin with bilateral ASPICE traceability.
+    """
+  owner "Systems Engineering Team"
+  domain "automotive", "chassis", "steering", "motor-control", "functional-safety"
+  compliance "ISO 26262", "ISO 21448", "ISO 21434", "Automotive SPICE", "ISO 11898", "LV 124"
+  firstrelease "2026-10-01"
+  tags "EPS", "electric-power-steering", "ASIL-D", "PMSM", "torque-sensor", "steer-by-assist", "digital-twin"
+  safetylevel ASIL-D
+  status approved
+  region "Global", "North America", "Europe", "Asia-Pacific"

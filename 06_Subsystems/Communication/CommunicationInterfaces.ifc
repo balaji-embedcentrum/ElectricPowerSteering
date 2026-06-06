@@ -1,0 +1,126 @@
+use configset EPSFeatures_Config
+use block Communication
+
+hdef interfaceset CommunicationInterfaces
+  name "Communication Subsystem Internal Interfaces"
+  description """
+    Internal interfaces of the EPS Communication subsystem: CAN-FD frame descriptors,
+    UDS service data units, the internal receive-buffer signal between the hardware
+    transceiver and the software stack, the diagnostic session state, and the optional
+    SecOC message authentication data. These interfaces are exchanged between the
+    Comm_Stack software component and the Comm_Transceiver hardware component.
+    """
+  owner "Communication Team"
+  tags "communication", "CAN-FD", "UDS", "internal-interfaces", "ASIL-B"
+  safetylevel ASIL-B
+  allocatedto ref block Communication
+
+  def datatype CANFDFrameData
+    name "CAN-FD Frame"
+    description """
+      Internal CAN-FD frame descriptor: 29-bit extended arbitration ID, DLC (0-64 bytes
+      payload), BRS flag, ESI flag, raw payload buffer, timestamp (us resolution),
+      and reception-valid flag. Used by the Comm_Stack to parse received frames and
+      assemble transmit frames before handing off to the Comm_Transceiver.
+    """
+    level subsystem
+
+  def datatype UDSRequestData
+    name "UDS Request / Response Data"
+    description """
+      ISO 14229-1 UDS service data unit: service ID byte, sub-function byte, data
+      record (up to 4095 bytes), and addressing mode (physical / functional /
+      broadcast). Exchanged between the UDS session layer in Comm_Stack and the
+      diagnostic application logic.
+    """
+    level subsystem
+
+  def datatype DTCSnapshotData
+    name "DTC Freeze-Frame Snapshot"
+    description """
+      Composite freeze-frame record stored on DTC confirmation: DTC code (3 bytes,
+      ISO 14229), snapshot timestamp, operating mode, assist level, VehicleSpeed,
+      ECUTemperature, and FaultStatus. Written to NV memory by the Comm_Stack at
+      fault confirmation.
+    """
+    level subsystem
+
+  def datatype SecOCAuthData
+    name "SecOC Authentication Data"
+    description """
+      Secure Onboard Communication (AUTOSAR SecOC) authentication data: truncated
+      MAC (4 bytes), freshness value counter (8 bytes), and verification result flag.
+      Used for authentication of safety-relevant incoming frames (ADAS request,
+      VehicleSpeed) when the Cybersecurity feature is enabled.
+    """
+    level subsystem
+    when ref config c_SecureBoot
+
+  def datatype CANTransceiverStatus
+    name "CAN Transceiver Status"
+    description """
+      Hardware transceiver status word: TRX_Normal / TRX_StandBy / TRX_Sleep /
+      TRX_BusOff flags, wake-up source, and supply-good bit. Polled by the Comm_Stack
+      to detect bus-off and manage low-power modes.
+    """
+    level subsystem
+
+  def signal CANRxBuffer
+    name "CAN-FD Receive Buffer"
+    description """
+      Internal signal: received CAN-FD frame from Comm_Transceiver hardware FIFO to
+      the Comm_Stack protocol parser. Carries CANFDFrameData. Rate: interrupt-driven
+      on frame reception; worst-case 500 frames/s at full bus load.
+    """
+    owner "Communication Team"
+    level subsystem
+    requires ref datatype CANFDFrameData
+    safetylevel ASIL-B
+
+  def signal CANTxBuffer
+    name "CAN-FD Transmit Buffer"
+    description """
+      Internal signal: transmit frame from Comm_Stack to Comm_Transceiver for
+      transmission. Carries CANFDFrameData. Scheduled by the CAN interface manager
+      per the OEM communication matrix (10 ms EPS_Status cycle).
+    """
+    owner "Communication Team"
+    level subsystem
+    requires ref datatype CANFDFrameData
+    safetylevel ASIL-B
+
+  def signal TransceiverStatusSignal
+    name "Transceiver Status"
+    description """
+      Internal status signal from the Comm_Transceiver hardware to the Comm_Stack:
+      bus-off flag, wake source, and supply-good. Sampled every 1 ms by the stack
+      bus-off handler.
+    """
+    owner "Communication Team"
+    level subsystem
+    requires ref datatype CANTransceiverStatus
+    safetylevel ASIL-B
+
+  def operation UDSSessionControl
+    name "UDS Session Control"
+    description """
+      Internal operation: Comm_Stack requests a UDS diagnostic session transition
+      (DefaultSession, ExtendedDiagnosticSession, ProgrammingSession). Returns
+      positive response or NRC (0x22 conditionsNotCorrect, 0x25 requestSequenceError).
+    """
+    owner "Communication Team"
+    level subsystem
+    requires ref datatype UDSRequestData
+    safetylevel QM
+
+  def operation DTCFreezeFrameWrite
+    name "DTC Freeze-Frame Write"
+    description """
+      Internal operation: Comm_Stack triggers NV write of a DTC freeze-frame snapshot
+      on DTC confirmation. Returns success/failure status. Blocking call with 5 ms
+      NV write timeout.
+    """
+    owner "Communication Team"
+    level subsystem
+    requires ref datatype DTCSnapshotData
+    safetylevel QM
